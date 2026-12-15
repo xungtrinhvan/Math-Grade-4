@@ -1,6 +1,15 @@
-<title>Luyện toán lớp 4</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Ứng dụng luyện toán lớp 4 cho học sinh khá giỏi, giao diện trò chơi theo từng đảo. Bài học 10 câu về tổng và hiệu, trung bình cộng, phân số, hình học, toán đố có sơ đồ đoạn thẳng. Chẩn đoán kiểu sai, gợi ý từng bước, kim cương, thẻ nhân XP, avatar, bảng xếp hạng và kết bạn, giống Duolingo.">
+<title>MathGrade 4 | Thử thách tư duy 10 phút mỗi ngày</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="MathGrade 4 giúp học sinh lớp 4 luyện toán nâng cao 10 phút mỗi ngày với 8 đảo tư duy, sơ đồ đoạn thẳng và gợi ý thông minh 3 tầng.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MathGrade 4 | Thử thách tư duy 10 phút mỗi ngày">
+<meta property="og:description" content="Chinh phục Toán nâng cao lớp 4 với 8 đảo tư duy và gợi ý thông minh 3 tầng.">
+<meta property="og:image" content="https://toanlop4-zeta.vercel.app/mathgrade4-banner.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MathGrade 4 | Thử thách tư duy 10 phút mỗi ngày">
+<meta name="twitter:description" content="Chinh phục Toán nâng cao lớp 4 với 8 đảo tư duy và gợi ý thông minh 3 tầng.">
+<meta name="twitter:image" content="https://toanlop4-zeta.vercel.app/mathgrade4-banner.webp">
+<link rel="icon" type="image/webp" href="./mathgrade4-banner.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
 <style>
 /* Bố cục: nền xanh biển, mỗi màn hình là một thẻ kem lớn. Bài học là thẻ câu hỏi có sơ đồ, đáp án A–D, nút 3D. Bản đồ là lưới các đảo. */
@@ -32,11 +41,17 @@ svg{display:block}
 .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.22);color:var(--white);border-radius:999px;padding:5px 12px 5px 8px;font-weight:900;font-size:15px}
 .chip svg{width:20px;height:20px}
 .chip.boost{background:var(--sun);color:#5b4310}
+.chip.on-card{background:#dff3fb;color:#124a63;box-shadow:inset 0 0 0 2px #8fd3ea}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .tabs a{flex:0 0 auto;text-decoration:none;color:var(--white);font-weight:800;font-size:15px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.14)}
 .tabs a[aria-current="page"]{background:var(--card);color:var(--ink)}
 
 .card{background:var(--card);border-radius:28px;padding:22px;min-width:0;box-shadow:0 6px 0 rgba(0,0,0,.14)}
+.hero{margin:0;overflow:hidden;border-radius:28px;background:#0b6fd6;box-shadow:0 6px 0 rgba(0,0,0,.16)}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:1672/941;object-fit:cover}
+.hero.compact img{height:150px;aspect-ratio:auto;object-position:50% 0}
+.feature-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.feature-row span{background:#e7f5ff;color:#124a63;border:2px solid #b9e2f7;border-radius:999px;padding:6px 12px;font-weight:900;font-size:14px}
 .card h2{font-size:20px;font-weight:900;margin-bottom:4px}
 .sub{color:var(--ink-2);font-size:14px;font-weight:700}
 .grid{display:grid;gap:14px}
@@ -203,6 +218,9 @@ details ol{padding-left:20px;margin-top:6px;display:grid;gap:4px}
 
 @media (max-width:560px){
   .card,.qcard{padding:16px;border-radius:24px}
+  .hero{border-radius:22px}
+  .hero.compact img{height:96px}
+  .feature-row span{font-size:13px;padding:5px 9px}
   .qtext{font-size:21px}
   .opts{grid-template-columns:1fr}
   .opt{min-height:64px;padding:10px 14px}
@@ -255,7 +273,8 @@ const TOPICS=[
   {id:'hs',name:'Phân số lớn hơn 1',sub:'Hỗn số, cộng nhiều phân số',hue:'#9b8cf0'},
   {id:'so',name:'So sánh phân số',sub:'Quy đồng, xếp thứ tự, đếm phân số',hue:'#6fa8dc'},
   {id:'hh',name:'Hình học',sub:'Hình bình hành, hình thoi, chữ nhật',hue:'#7cc47a'},
-  {id:'dv',name:'Toán đố',sub:'Nhiều dữ kiện, tổng–tỉ, hiệu–tỉ',hue:'#f29f67'}
+  {id:'dv',name:'Toán đố',sub:'Nhiều dữ kiện, tổng–tỉ, hiệu–tỉ',hue:'#f29f67'},
+  {id:'ds',name:'Dãy số và logic',sub:'Quy luật, số hạng, tổng dãy số',hue:'#58b7a5'}
 ];
 const STAGES=['Khởi động','Tăng tốc','Thử thách'];
 const PLAN=[1,1,1,1,2,2,2,3,3,3];
@@ -300,6 +319,10 @@ const TAGS={
   ratioSumDiff:{label:'Nhầm tổng và hiệu số phần',topic:'dv',level:2,tip:'Biết tổng thì chia cho TỔNG số phần. Biết hiệu thì chia cho HIỆU số phần.'},
   ratioOnePart:{label:'Dừng ở giá trị một phần',topic:'dv',level:2,tip:'Tìm được một phần rồi còn phải nhân với số phần của từng đại lượng.'},
   dvAskTarget:{label:'Trả lời chưa đúng đại lượng được hỏi',topic:'dv',level:3,tip:'Cuối bài, đọc lại câu hỏi: hỏi một bạn hay hỏi cả hai bạn?'},
+  seqDiff:{label:'Chưa tìm đúng khoảng cách giữa hai số liên tiếp',topic:'ds',level:1,tip:'Lấy một số trừ đi số ngay trước nó để tìm khoảng cách không đổi của dãy.'},
+  seqCount:{label:'Nhầm số khoảng cách với số số hạng',topic:'ds',level:2,tip:'Số số hạng bằng số khoảng cách cộng thêm 1, vì còn tính cả số đầu tiên.'},
+  seqSum:{label:'Chưa ghép đúng cặp đầu – cuối khi tính tổng dãy',topic:'ds',level:2,tip:'Tổng dãy cách đều = (số đầu + số cuối) × số số hạng : 2.'},
+  seqRule:{label:'Chưa nhìn ra quy luật thay đổi của dãy',topic:'ds',level:3,tip:'Viết các hiệu giữa hai số liên tiếp ra nháp. Quy luật thường nằm ở cách các hiệu thay đổi.'},
   arith:{label:'Sai tính toán nhỏ',topic:null,tip:'Cách làm có vẻ đúng. Tính lại từng phép tính, có thể thử phép tính ngược để kiểm tra.'},
   other:{label:'Chưa rõ nguyên nhân',topic:null,tip:'Làm từng bước để máy chỉ ra bước nào bị lệch.'}
 };
@@ -775,6 +798,121 @@ GEN.dv3=()=>{
   }
 };
 
+
+/* ================= DÃY SỐ VÀ LOGIC ================= */
+GEN.ds1=()=>{
+  const a=rnd(3,45),d=pick([2,3,4,5,6,7,8,9,10,12]);
+  if(Math.random()<0.5){
+    const seq=[a,a+d,a+2*d,a+3*d,a+4*d],next=a+5*d;
+    return finalize({topic:'ds',level:1,
+      text:`Cho dãy số: ${seq.join(', ')}, ... Hỏi số tiếp theo trong dãy là số nào?`,
+      fields:[I('next','Số tiếp theo','',next)],
+      hints:[`Hãy tính hiệu giữa hai số đứng cạnh nhau. Các hiệu có bằng nhau không?`,`Mỗi số sau hơn số trước ${d} đơn vị. Lấy số cuối đã cho cộng thêm ${d}.`],
+      steps:[
+        ST(`Hai số liên tiếp trong dãy hơn kém nhau bao nhiêu?`,d,`Lấy số thứ hai trừ số thứ nhất.`,`${seq[1]} − ${seq[0]} = ${d}.`),
+        ST(`Số cuối cùng đã cho trong dãy là số nào?`,seq[4],`Đọc số đứng ngay trước dấu ba chấm.`,`Số cuối đã cho là ${seq[4]}.`),
+        ST(`Số tiếp theo là số nào?`,next,`Cộng thêm khoảng cách ${d}.`,`${seq[4]} + ${d} = ${next}.`)],
+      traps:[
+        TR({next:seq[4]},'seqDiff',`${seq[4]} là số cuối đã cho. Số tiếp theo phải cộng thêm ${d}.`),
+        TR({next:seq[4]+2*d},'seqDiff',`Em đã cộng khoảng cách hai lần. Chỉ cần cộng thêm một lần ${d}.`),
+        TR({next:seq[4]+1},'seqDiff',`Dãy này tăng ${d} đơn vị sau mỗi số, không phải tăng 1.`)]});
+  }
+  const seq=[a,a+d,a+2*d,a+3*d,a+4*d],missing=seq[1];
+  return finalize({topic:'ds',level:1,
+    text:`Cho dãy số: ${seq[0]}, ?, ${seq[2]}, ${seq[3]}, ${seq[4]}. Hỏi số còn thiếu là số nào?`,
+    fields:[I('missing','Số còn thiếu','',missing)],
+    hints:[`Nhìn hai số liên tiếp ở phía sau dấu hỏi để tìm khoảng cách của dãy.`,`Từ ${seq[2]} đến ${seq[3]} tăng ${d}. Vậy số còn thiếu đứng trước ${seq[2]} cũng kém ${seq[2]} đúng ${d} đơn vị.`],
+    steps:[
+      ST(`Hai số liên tiếp ${seq[2]} và ${seq[3]} hơn kém nhau bao nhiêu?`,d,`Lấy số sau trừ số trước.`,`${seq[3]} − ${seq[2]} = ${d}.`),
+      ST(`Số còn thiếu kém số ${seq[2]} bao nhiêu đơn vị?`,d,`Khoảng cách giữa hai số liên tiếp không đổi.`,`Số còn thiếu kém ${seq[2]} đúng ${d} đơn vị.`),
+      ST(`Số còn thiếu là số nào?`,missing,`Lấy ${seq[2]} trừ ${d}.`,`${seq[2]} − ${d} = ${missing}.`)],
+    traps:[
+      TR({missing:seq[2]+d},'seqDiff',`Số còn thiếu đứng trước ${seq[2]}, nên phải trừ ${d}, không phải cộng.`),
+      TR({missing:seq[0]},'seqDiff',`${seq[0]} là số đầu tiên. Số còn thiếu phải lớn hơn số đầu ${d} đơn vị.`),
+      TR({missing:seq[2]-1},'seqDiff',`Khoảng cách của dãy là ${d}, không phải 1.`)]});
+};
+GEN.ds2=()=>{
+  const a=rnd(2,35),d=pick([2,3,4,5,6,7,8,9]);
+  if(Math.random()<0.5){
+    const n=rnd(8,16),last=a+(n-1)*d;
+    return finalize({topic:'ds',level:2,
+      text:`Một dãy số cách đều bắt đầu bằng ${a}, mỗi số sau hơn số trước ${d} đơn vị và kết thúc bằng ${last}. Hỏi dãy số có bao nhiêu số hạng?`,
+      fields:[I('n','Số số hạng','số hạng',n)],
+      hints:[`Trước hết tìm xem từ số đầu đến số cuối có bao nhiêu khoảng cách.`,`Hiệu ${last} − ${a} chứa ${n-1} khoảng cách, mỗi khoảng cách dài ${d}. Số số hạng nhiều hơn số khoảng cách 1.`],
+      steps:[
+        ST(`Số cuối hơn số đầu bao nhiêu đơn vị?`,last-a,`Lấy số cuối trừ số đầu.`,`${last} − ${a} = ${last-a}.`),
+        ST(`Từ số đầu đến số cuối có bao nhiêu khoảng cách?`,n-1,`Chia hiệu vừa tìm cho khoảng cách ${d}.`,`${last-a} : ${d} = ${n-1} (khoảng cách).`),
+        ST(`Dãy số có bao nhiêu số hạng?`,n,`Số số hạng = số khoảng cách + 1.`,`${n-1} + 1 = ${n} (số hạng).`)],
+      traps:[
+        TR({n:n-1},'seqCount',`${n-1} là số khoảng cách. Còn phải cộng 1 để tính cả số đầu tiên.`),
+        TR({n:last-a},'seqCount',`${last-a} là hiệu giữa số cuối và số đầu, chưa phải số số hạng.`),
+        TR({n:n+1},'seqCount',`Em đã cộng thừa một số hạng. Số số hạng chỉ nhiều hơn số khoảng cách đúng 1.`)]});
+  }
+  const n=rnd(6,12),last=a+(n-1)*d,sum=n*(a+last)/2;
+  return finalize({topic:'ds',level:2,
+    text:`Tính tổng của dãy số cách đều có ${n} số hạng, số đầu tiên là ${a} và mỗi số sau hơn số trước ${d} đơn vị.`,
+    fields:[I('sum','Tổng của dãy','',sum)],
+    hints:[`Tìm số cuối của dãy trước, rồi ghép số đầu với số cuối.`,`Số cuối là ${last}. Mỗi cặp gồm một số ở đầu và một số ở cuối đều có tổng ${a+last}.`],
+    steps:[
+      ST(`Số cuối của dãy là số nào?`,last,`Từ số đầu đến số cuối có ${n-1} khoảng cách.`,`${a} + ${n-1} × ${d} = ${last}.`),
+      ST(`Tổng của số đầu và số cuối bằng bao nhiêu?`,a+last,`Cộng hai số ở hai đầu dãy.`,`${a} + ${last} = ${a+last}.`),
+      ST(`Tích (${a} + ${last}) × ${n} bằng bao nhiêu?`,(a+last)*n,`Nhân tổng một cặp với số số hạng.`,`${a+last} × ${n} = ${(a+last)*n}.`),
+      ST(`Tổng của cả dãy bằng bao nhiêu?`,sum,`Chia tích vừa tìm cho 2 vì mỗi số đã được tính hai lần khi ghép cặp.`,`${(a+last)*n} : 2 = ${sum}.`)],
+    traps:[
+      TR({sum:(a+last)*n},'seqSum',`Em quên chia cho 2. Công thức là (số đầu + số cuối) × số số hạng : 2.`),
+      TR({sum:n*last},'seqSum',`Không phải số nào trong dãy cũng bằng số cuối ${last}. Hãy ghép cặp đầu – cuối.`),
+      TR({sum:n*a},'seqSum',`Không phải số nào trong dãy cũng bằng số đầu ${a}. Hãy ghép cặp đầu – cuối.`)]});
+};
+GEN.ds3=()=>{
+  const kind=rnd(1,3);
+  if(kind===1){
+    const a=rnd(2,25),d=pick([1,2,3,4,5]);
+    const seq=[a,a+d,a+3*d,a+7*d,a+15*d],next=a+31*d,nextDiff=16*d;
+    return finalize({topic:'ds',level:3,
+      text:`Cho dãy số: ${seq.join(', ')}, ... Hỏi số tiếp theo trong dãy là số nào?`,
+      fields:[I('next','Số tiếp theo','',next)],
+      hints:[`Viết hiệu giữa hai số liên tiếp ra nháp: ${d}, ${2*d}, ${4*d}, ${8*d}. Các hiệu đang thay đổi thế nào?`,`Mỗi hiệu sau gấp đôi hiệu trước, nên hiệu tiếp theo là ${nextDiff}. Lấy số cuối cộng với hiệu đó.`],
+      steps:[
+        ST(`Hiệu giữa hai số cuối đã cho là bao nhiêu?`,8*d,`Lấy ${seq[4]} trừ ${seq[3]}.`,`${seq[4]} − ${seq[3]} = ${8*d}.`),
+        ST(`Hiệu tiếp theo trong dãy là bao nhiêu?`,nextDiff,`Mỗi hiệu sau gấp đôi hiệu trước.`,`${8*d} × 2 = ${nextDiff}.`),
+        ST(`Số tiếp theo là số nào?`,next,`Lấy số cuối đã cho cộng hiệu tiếp theo.`,`${seq[4]} + ${nextDiff} = ${next}.`)],
+      traps:[
+        TR({next:seq[4]+8*d},'seqRule',`Em dùng lại hiệu cũ ${8*d}. Hiệu tiếp theo phải gấp đôi thành ${nextDiff}.`),
+        TR({next:seq[4]+d},'seqRule',`Hiệu của dãy không giữ nguyên ${d}; các hiệu đang gấp đôi sau mỗi bước.`),
+        TR({next:seq[4]*2},'seqRule',`Quy luật nằm ở các hiệu giữa hai số liên tiếp, không phải nhân đôi chính số cuối.`)]});
+  }
+  if(kind===2){
+    const a=rnd(3,30),b=rnd(5,40),da=pick([3,4,5,6,7]),db=pick([4,5,6,7,8,9]);
+    const seq=[a,b,a+da,b+db,a+2*da],next=b+2*db;
+    return finalize({topic:'ds',level:3,
+      text:`Cho dãy số: ${seq.join(', ')}, ... Hỏi số tiếp theo trong dãy là số nào?`,
+      fields:[I('next','Số tiếp theo','',next)],
+      hints:[`Tách dãy thành hai dãy nhỏ: các số ở vị trí lẻ và các số ở vị trí chẵn.`,`Dãy vị trí chẵn là ${b}, ${b+db}, ... nên số tiếp theo thuộc dãy này và hơn ${b+db} đúng ${db} đơn vị.`],
+      steps:[
+        ST(`Số ở vị trí chẵn đầu tiên là số nào?`,b,`Đó là số thứ hai trong dãy.`,`Số đó là ${b}.`),
+        ST(`Hai số liên tiếp ở vị trí chẵn hơn kém nhau bao nhiêu?`,db,`Lấy ${b+db} trừ ${b}.`,`${b+db} − ${b} = ${db}.`),
+        ST(`Số tiếp theo là số nào?`,next,`Số tiếp theo ở vị trí chẵn, nên cộng thêm ${db} vào ${b+db}.`,`${b+db} + ${db} = ${next}.`)],
+      traps:[
+        TR({next:seq[4]+da},'seqRule',`Em đang tiếp tục dãy vị trí lẻ. Số cần tìm ở vị trí chẵn.`),
+        TR({next:b+db},'seqRule',`${b+db} đã xuất hiện trong dãy. Số tiếp theo phải cộng thêm ${db}.`),
+        TR({next:seq[4]+db},'seqRule',`Hãy cộng khoảng cách của dãy vị trí chẵn vào số chẵn gần nhất là ${b+db}, không cộng vào ${seq[4]}.`)]});
+  }
+  const n=rnd(9,20),last=2*n-1,sum=n*n;
+  return finalize({topic:'ds',level:3,
+    text:`Tính tổng: 1 + 3 + 5 + ... + ${last}.`,
+    fields:[I('sum','Tổng','',sum)],
+    hints:[`Đây là tổng các số lẻ đầu tiên. Trước hết đếm xem có bao nhiêu số hạng.`,`Có ${n} số hạng. Ghép số đầu với số cuối được ${last+1}, rồi dùng công thức tổng dãy cách đều.`],
+    steps:[
+      ST(`Dãy có bao nhiêu số hạng?`,n,`Các số lẻ từ 1 đến ${last} có (${last} + 1) : 2 số.`,`(${last} + 1) : 2 = ${n} (số hạng).`),
+      ST(`Tổng của số đầu và số cuối bằng bao nhiêu?`,last+1,`Cộng 1 với ${last}.`,`1 + ${last} = ${last+1}.`),
+      ST(`Tích (${last+1}) × ${n} bằng bao nhiêu?`,(last+1)*n,`Nhân tổng một cặp với số số hạng.`,`${last+1} × ${n} = ${(last+1)*n}.`),
+      ST(`Tổng cần tìm bằng bao nhiêu?`,sum,`Chia tích vừa tìm cho 2.`,`${(last+1)*n} : 2 = ${sum}.`)],
+    traps:[
+      TR({sum:(last+1)*n},'seqSum',`Em quên chia cho 2 khi dùng công thức tổng dãy cách đều.`),
+      TR({sum:last*n},'seqSum',`Không phải số hạng nào cũng bằng ${last}. Hãy ghép số đầu với số cuối.`),
+      TR({sum:(n-1)*(n-1)},'seqCount',`Em đếm thiếu một số hạng. Dãy có ${n} số hạng, không phải ${n-1}.`)]});
+};
+
 /* ================= CHẤM BÀI ================= */
 function evaluate(p,ans){
   const per={};let all=true;
@@ -960,12 +1098,16 @@ function render(){
 /* ---------- onboarding ---------- */
 function onboardView(){
   if(!draft)draft={nick:pick(['Gấu','Mèo','Cáo','Thỏ','Cú'])+' '+rnd(10,99),av:{c:rnd(0,7),f:rnd(0,5)}};
-  return `<div class="card center" style="max-width:560px;margin:24px auto;display:grid;gap:14px;justify-items:center">
-    <h1 style="font-size:28px;font-weight:900">Chào mừng em đến Đảo Toán</h1>
-    <p class="sub">Chọn tên hiển thị và ảnh đại diện. Em đừng dùng tên thật hay số điện thoại.</p>
+  return `<figure class="hero"><img src="./mathgrade4-banner.webp" alt="MathGrade 4 — Thử thách tư duy 10 phút mỗi ngày, gợi ý thông minh 3 tầng" width="1400" height="788" fetchpriority="high" decoding="async"></figure>
+  <div class="card center" style="max-width:680px;margin:0 auto;display:grid;gap:14px;justify-items:center">
+    <div>
+      <h1 style="font-size:28px;font-weight:900">Sẵn sàng chinh phục 8 đảo toán?</h1>
+      <p class="sub">Chọn tên hiển thị và ảnh đại diện để bắt đầu. Em đừng dùng tên thật hay số điện thoại.</p>
+    </div>
+    <div class="feature-row" aria-label="Điểm nổi bật"><span>10 phút mỗi ngày</span><span>Gợi ý thông minh 3 tầng</span><span>8 đảo tư duy</span></div>
     ${avatar(draft.av,96)}
     ${avPickers(draft.av)}
-    <form data-form="onboard" class="inline-form"><label for="nick-in" class="sub">Tên hiển thị</label><input class="txt" id="nick-in" maxlength="16" value="${esc(draft.nick)}" autocomplete="off"><button class="btn" type="submit">Bắt đầu</button></form></div>`;
+    <form data-form="onboard" class="inline-form"><label for="nick-in" class="sub">Tên hiển thị</label><input class="txt" id="nick-in" maxlength="16" value="${esc(draft.nick)}" autocomplete="off"><button class="btn" type="submit">Bắt đầu thử thách</button></form></div>`;
 }
 function avPickers(av){
   return `<div class="avpick" role="group" aria-label="Chọn nhân vật">${AV_FACES.map((n,i)=>`<button type="button" data-act="avf" data-v="${i}" aria-pressed="${av.f===i}" aria-label="${n}">${avatar({c:av.c,f:i},48)}</button>`).join('')}</div>
@@ -978,7 +1120,8 @@ function topicStats(id){let n=0,ok=0;for(let l=1;l<=3;l++){const s=state.stats[i
 function mapView(){
   const dailyReady=state.daily!==today();
   const reviewable=Object.entries(state.tags).filter(([k])=>TAGS[k]&&TAGS[k].topic).length;
-  return `<div class="card" style="display:grid;gap:10px">
+  return `<figure class="hero compact"><img src="./mathgrade4-banner.webp" alt="MathGrade 4 — Phát triển tư duy, chinh phục Toán nâng cao" width="1400" height="788" decoding="async"></figure>
+    <div class="card" style="display:grid;gap:10px">
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
         <div><h2>Chọn một đảo để bắt đầu</h2><p class="sub">Mỗi bài học có 10 câu: 4 khởi động, 3 tăng tốc, 3 thử thách.</p></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -995,7 +1138,7 @@ function mapView(){
 
 /* ---------- bài học ---------- */
 function startLesson(plan,title){
-  S={plan,i:0,title,correct:0,xp:0,dia:0,t0:Date.now(),mist:{},done:false,chest:0,stars:0};
+  S={plan,i:0,title,correct:0,xp:0,dia:0,t0:Date.now(),mist:{},done:false,early:false,answered:0,chest:0,stars:0,streakBonus:0};
   view='quiz';nextQ();
   clearInterval(timer);
   timer=setInterval(()=>{const el=document.getElementById('timer');if(el&&S)el.textContent=fmt(Date.now()-S.t0)},1000);
@@ -1187,25 +1330,28 @@ function touchStreak(){
   if(state.streak%7===0){bonus=10;state.diamonds+=bonus}
   S.streakBonus=bonus;
 }
-function endLesson(){
+function endLesson(early=false){
   clearInterval(timer);
-  S.done=true;S.ms=Date.now()-S.t0;
+  S.done=true;S.early=early;S.ms=Date.now()-S.t0;
+  S.answered=early?Math.min(S.plan.length,S.i+(Q&&Q.solved?1:0)):S.plan.length;
   S.stars=S.correct>=9?3:S.correct>=7?2:S.correct>=5?1:0;
-  S.chest=S.correct>=8?5:S.correct>=5?2:0;
+  S.chest=early?0:(S.correct>=8?5:S.correct>=5?2:0);
   state.diamonds+=S.chest;
-  touchStreak();ensureWeek();save();publishProfile();
+  if(!early)touchStreak();
+  ensureWeek();save();publishProfile();
   view='result';render();window.scrollTo(0,0);
 }
 function resultView(){
   const m=Object.entries(S.mist).sort((a,b)=>b[1]-a[1]);
   return `<div class="card center" style="display:grid;gap:14px">
-    <h1 style="font-size:28px;font-weight:900">Hoàn thành: ${esc(S.title)}</h1>
+    <h1 style="font-size:28px;font-weight:900">${S.early?'Đã dừng bài':'Hoàn thành'}: ${esc(S.title)}</h1>
     ${stars(S.stars,'big-stars')}
-    <div class="stat-row"><div class="stat"><b>${S.correct}/${S.plan.length}</b><span>câu hoàn thành</span></div><div class="stat"><b>+${S.xp}</b><span>XP</span></div><div class="stat"><b>+${S.dia+S.chest}</b><span>kim cương</span></div><div class="stat"><b>${fmt(S.ms)}</b><span>thời gian</span></div></div>
+    <div class="stat-row"><div class="stat"><b>${S.correct}/${S.plan.length}</b><span>câu đúng</span></div><div class="stat"><b>+${S.xp}</b><span>XP</span></div><div class="stat"><b>+${S.dia+S.chest}</b><span>kim cương</span></div><div class="stat"><b>${fmt(S.ms)}</b><span>thời gian</span></div></div>
+    ${S.early?`<p class="note">Em đã làm ${S.answered}/${S.plan.length} câu. Điểm của các câu đã làm vẫn được giữ; rương cuối bài và chuỗi học chỉ tính khi làm hết bài.</p>`:''}
     ${S.chest?`<p class="note">Rương thưởng cuối bài: +${S.chest} kim cương.</p>`:''}
     ${S.streakBonus?`<p class="note">Chuỗi ${state.streak} ngày liên tiếp: +${S.streakBonus} kim cương.</p>`:`<p class="sub">Chuỗi học hiện tại: ${state.streak} ngày.</p>`}
     ${m.length?`<div style="text-align:left"><h2>Em hay sai ở</h2><ul class="mistakes" style="margin-top:8px">${m.slice(0,3).map(([k,c])=>`<li><div class="mrow"><span>${TAGS[k].label}</span><span>${c} lần</span></div><p class="tip">${TAGS[k].tip}</p></li>`).join('')}</ul></div>`:''}
-    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="again">Chơi lại</button><button class="btn ghost" data-act="home">Về bản đồ</button></div></div>`;
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="again">${S.early?'Làm lại từ đầu':'Chơi lại'}</button><button class="btn ghost" data-act="home">Về bản đồ</button></div></div>`;
 }
 function leaveLesson(){
   clearInterval(timer);S=null;Q=null;view='map';
@@ -1215,8 +1361,8 @@ function leaveLesson(){
 /* ---------- xếp hạng, bạn bè ---------- */
 function socialNote(){
   if(social==='loading')return '<p class="note">Đang kết nối bảng xếp hạng...</p>';
-  if(social==='off')return '<p class="note">Bảng xếp hạng và kết bạn cần mở trang này khi đã đăng nhập claude.ai và được mời với quyền Contributor. Hiện em đang học một mình, điểm vẫn lưu trên máy này.</p>';
-  if(social==='ro')return '<p class="note">Tài khoản của em chỉ được xem. Cần quyền Contributor để tên em xuất hiện trên bảng xếp hạng.</p>';
+  if(social==='off')return '<p class="note">Bản web hiện lưu tiến độ trên thiết bị này. Bảng xếp hạng dùng chung và kết bạn sẽ mở khi có tài khoản học sinh; em vẫn xem được thành tích của mình tại đây.</p>';
+  if(social==='ro')return '<p class="note">Tính năng dùng chung hiện chỉ ở chế độ xem. Tiến độ của em vẫn được lưu trên thiết bị này.</p>';
   return '';
 }
 function rankView(){
@@ -1248,7 +1394,7 @@ const SHOP=[
 ];
 function shopView(){
   return `<div class="card" style="display:grid;gap:12px"><div><h2>Cửa hàng</h2><p class="sub">Kiếm kim cương bằng cách trả lời đúng ngay lần đầu và mở rương cuối bài.</p></div>
-    <div class="chips">${chip(ICON.diamond,state.diamonds+' kim cương')}${state.boostLeft>0?chip(ICON.bolt,'x'+state.boostMult+' còn '+state.boostLeft+' câu','boost'):''}${state.freeze?chip(ICON.flame,'Bảo vệ chuỗi: '+state.freeze):''}</div>
+    <div class="chips">${chip(ICON.diamond,state.diamonds+' kim cương','on-card')}${state.boostLeft>0?chip(ICON.bolt,'x'+state.boostMult+' còn '+state.boostLeft+' câu','boost'):''}${state.freeze?chip(ICON.flame,'Bảo vệ chuỗi: '+state.freeze,'on-card'):''}</div>
     <div class="shop">${SHOP.map(i=>{
       const off=state.diamonds<i.cost||(i.id!=='freeze'&&state.boostLeft>0)||(i.id==='freeze'&&state.freeze>=2);
       return `<div class="item"><h3>${i.name}</h3><p class="sub">${i.desc}</p><span class="price">${ICON.diamond}${i.cost}</span><button class="btn sun sm" data-act="buy" data-id="${i.id}" ${off?'disabled':''}>Đổi</button></div>`}).join('')}</div>
@@ -1283,7 +1429,7 @@ const ACT={
   again:()=>{const first=S.plan[0][0],same=S.plan.every(p=>p[0]===first);const plan=same&&S.plan.length===10?S.plan:S.plan;startLesson(plan,S.title)},
   home:()=>leaveLesson(),
   quit:()=>{$('quitbar').innerHTML='<div class="quitbar"><span><b>Thoát bài học?</b> Điểm các câu đã làm vẫn được giữ.</span><span style="display:flex;gap:8px"><button class="btn coral sm" data-act="quityes">Thoát</button><button class="btn ghost sm" data-act="quitno">Ở lại</button></span></div>'},
-  quityes:()=>{if(S&&S.i>0||(Q&&Q.solved))endLesson();else leaveLesson()},
+  quityes:()=>{if((S&&S.i>0)||(Q&&Q.solved))endLesson(true);else leaveLesson()},
   quitno:()=>{$('quitbar').innerHTML=''},
   opt:el=>onOpt(+el.dataset.i),
   hint:onHint,skip:onSkip,steps:startSteps,next:onNext,
