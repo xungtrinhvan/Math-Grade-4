@@ -1,0 +1,1355 @@
+<title>Luyện toán lớp 4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Ứng dụng luyện toán lớp 4 cho học sinh khá giỏi, giao diện trò chơi theo từng đảo. Bài học 10 câu về tổng và hiệu, trung bình cộng, phân số, hình học, toán đố có sơ đồ đoạn thẳng. Chẩn đoán kiểu sai, gợi ý từng bước, kim cương, thẻ nhân XP, avatar, bảng xếp hạng và kết bạn, giống Duolingo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Bố cục: nền xanh biển, mỗi màn hình là một thẻ kem lớn. Bài học là thẻ câu hỏi có sơ đồ, đáp án A–D, nút 3D. Bản đồ là lưới các đảo. */
+:root{
+  --sea-1:#5ba7b6; --sea-2:#2d6174; --card:#fff8ea; --card-2:#fdf0d5; --line:#e6d8b8;
+  --ink:#1d3557; --ink-2:#5b6b82;
+  --teal:#6bbfb5; --teal-d:#3f8f86; --coral:#e8736f; --coral-d:#b8504d; --sun:#f6d06f; --sun-d:#c9a23f;
+  --ok:#2f9e6b; --ok-soft:#dff3e7; --bad-soft:#fde4e2; --white:#ffffff;
+  --font:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background-color:var(--sea-2);background-image:linear-gradient(180deg,var(--sea-1),var(--sea-2));background-attachment:fixed;color:var(--ink);font:600 16px/1.5 var(--font);
+  padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,p,ol,ul{margin:0}
+button,input{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg{display:block}
+.app{max-width:880px;margin:0 auto;display:grid;gap:14px;min-width:0}
+
+/* HUD và điều hướng */
+.hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--white)}
+.hud .who{display:grid;line-height:1.2;flex:1;min-width:120px}
+.hud .who b{font-size:18px;font-weight:900;overflow-wrap:anywhere}
+.hud .who small{font-size:13px;opacity:.9;font-weight:700}
+.avbtn{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.22);color:var(--white);border-radius:999px;padding:5px 12px 5px 8px;font-weight:900;font-size:15px}
+.chip svg{width:20px;height:20px}
+.chip.boost{background:var(--sun);color:#5b4310}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tabs a{flex:0 0 auto;text-decoration:none;color:var(--white);font-weight:800;font-size:15px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.14)}
+.tabs a[aria-current="page"]{background:var(--card);color:var(--ink)}
+
+.card{background:var(--card);border-radius:28px;padding:22px;min-width:0;box-shadow:0 6px 0 rgba(0,0,0,.14)}
+.card h2{font-size:20px;font-weight:900;margin-bottom:4px}
+.sub{color:var(--ink-2);font-size:14px;font-weight:700}
+.grid{display:grid;gap:14px}
+
+/* nút */
+.btn{font:900 17px var(--font);border:0;border-radius:16px;padding:12px 22px;cursor:pointer;background:var(--teal);color:#12453f;box-shadow:0 5px 0 var(--teal-d);transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--teal-d)}
+.btn.sun{background:var(--sun);color:#5b4310;box-shadow:0 5px 0 var(--sun-d)}
+.btn.sun:active:not(:disabled){box-shadow:0 2px 0 var(--sun-d)}
+.btn.coral{background:var(--coral);color:var(--white);box-shadow:0 5px 0 var(--coral-d)}
+.btn.coral:active:not(:disabled){box-shadow:0 2px 0 var(--coral-d)}
+.btn.ghost{background:var(--white);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn.ghost:active:not(:disabled){box-shadow:0 2px 0 var(--line)}
+.btn.sm{font-size:15px;padding:8px 14px;border-radius:12px;box-shadow:0 4px 0 var(--teal-d)}
+.btn.sun.sm{box-shadow:0 4px 0 var(--sun-d)}
+.btn.ghost.sm{box-shadow:0 4px 0 var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;font:800 15px var(--font);color:var(--ink-2);text-decoration:underline;cursor:pointer;padding:8px 4px}
+.roundbtn{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.28);color:var(--white);cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.18);flex:0 0 auto}
+.roundbtn svg{width:24px;height:24px}
+
+/* bản đồ đảo */
+.islands{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.island{background:var(--card);border-radius:26px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.14);display:grid;min-width:0}
+.island .top{height:86px;position:relative;display:grid;place-items:end start;padding:10px 16px}
+.island .top svg{position:absolute;right:0;bottom:0;width:150px;height:86px}
+.island h3{font-size:19px;font-weight:900;position:relative;color:var(--ink);line-height:1.2}
+.island .body{padding:12px 16px 16px;display:grid;gap:8px}
+.stars{display:flex;gap:2px;color:var(--sun-d)}
+.stars svg{width:22px;height:22px}
+.stars .off{color:#e7dcc2}
+.meta-line{font-size:14px;color:var(--ink-2);font-weight:700}
+
+/* bài học */
+.qtop{display:flex;align-items:center;gap:12px;color:var(--white)}
+.qtitle{display:grid;line-height:1.2;flex:1;min-width:0}
+.qtitle b{font-size:20px;font-weight:900}
+.qtitle span{font-size:14px;opacity:.92}
+.progress{height:14px;border-radius:999px;background:rgba(255,255,255,.28);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--sun);border-radius:999px;transition:width .3s}
+.qcard{background:var(--card);border-radius:30px;padding:24px;box-shadow:0 6px 0 rgba(0,0,0,.14);display:grid;gap:16px;min-width:0}
+.qmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:800;color:var(--ink-2)}
+.stage{background:var(--card-2);color:var(--ink);border-radius:999px;padding:6px 16px;font-weight:900}
+.qtext{font-size:26px;line-height:1.35;font-weight:900;max-width:44ch}
+.frac{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.15;margin:0 .15em;font-weight:900}
+.frac>span:first-child{border-bottom:3px solid currentColor;padding:0 .3em}
+.mix{display:inline-flex;align-items:center;gap:.05em}
+.dg{background:var(--card-2);border-radius:22px;padding:16px 18px;display:grid;gap:10px;min-width:0}
+.dg-title{font-weight:900;font-size:17px}
+.dg-row{display:grid;grid-template-columns:minmax(68px,120px) 1fr;gap:10px;align-items:center}
+.dg-label{font-weight:700;text-align:right;line-height:1.2;overflow-wrap:anywhere}
+.dg-track{min-width:0}
+.dg-bar{display:flex;height:44px;border-radius:12px;overflow:hidden;border:3px solid rgba(0,0,0,.14)}
+.dg-p{display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--white);min-width:0;padding:0 4px;white-space:nowrap;overflow:hidden}
+.dg-p.q{background:var(--teal)}
+.dg-p.diff,.dg-p.used{background:var(--coral)}
+.dg-p.known{background:var(--sun);color:#5b4310}
+.dg-p.on{background:var(--teal);border-right:2px solid var(--card-2)}
+.dg-p.off{background:var(--white);border-right:2px solid var(--line)}
+.dg-note{text-align:center;color:var(--ink-2);font-weight:700}
+.shape{width:100%;max-width:340px;margin:0 auto;height:auto}
+.shape .sh{fill:#bfe6df;stroke:var(--teal-d);stroke-width:3;stroke-linejoin:round}
+.shape .dsh{stroke:var(--coral);stroke-width:2.5;stroke-dasharray:6 5}
+.shape .lab{fill:var(--ink);font:800 14px var(--font)}
+
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opt{display:flex;align-items:center;gap:14px;background:var(--white);border:4px solid var(--line);border-radius:22px;padding:14px 16px;font:900 26px var(--font);cursor:pointer;text-align:left;box-shadow:0 6px 0 var(--line);min-width:0;min-height:76px}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 3px 0 var(--line)}
+.opt .let{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;font-size:22px}
+.opt .val{min-width:0;overflow-wrap:anywhere;font-size:24px}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);box-shadow:0 6px 0 var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--coral);box-shadow:none;opacity:.8;cursor:default}
+.opt:disabled:not(.right):not(.wrong){opacity:.6}
+.opts.one{grid-template-columns:1fr}
+
+.field{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.field label{min-width:150px;font-weight:900;font-size:18px}
+.unit{color:var(--ink-2);font-weight:800}
+.num{width:140px;font:900 28px var(--font);border:4px solid var(--line);border-radius:16px;background:var(--white);text-align:center;padding:8px 10px}
+.fin{display:inline-flex;flex-direction:column;align-items:center;background:var(--white);border:4px solid var(--line);border-radius:16px;padding:4px 8px}
+.fin input{width:84px;font:900 26px var(--font);border:0;background:transparent;text-align:center;padding:2px 4px}
+.fin input:first-child{border-bottom:3px solid var(--ink)}
+.field.right .num,.field.right .fin{border-color:var(--ok);background:var(--ok-soft)}
+.field.bad .num,.field.bad .fin{border-color:var(--coral);background:var(--bad-soft)}
+.fields{display:grid;gap:12px}
+
+.hintbox{display:grid;gap:10px}
+.hint{background:#fdf0c8;border-radius:20px;padding:14px 18px;display:flex;gap:12px;align-items:flex-start;max-width:70ch}
+.hint svg{flex:0 0 auto;width:26px;height:26px;color:var(--sun-d);margin-top:2px}
+.hint ol{padding-left:20px;display:grid;gap:4px;margin-top:4px}
+.qactions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+.teacher{background:var(--bad-soft);border-radius:22px;padding:14px 18px;max-width:70ch;display:grid;gap:6px}
+.teacher .who{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--coral-d);font-weight:900}
+.teacher .says{font-size:21px;font-weight:900;color:var(--coral-d);line-height:1.25}
+.teacher .why{font-weight:700}
+.teacher .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.good{background:var(--ok-soft);border-radius:22px;padding:16px 18px;display:grid;gap:8px;max-width:70ch}
+.stamp{justify-self:start;border:4px solid var(--ok);color:var(--ok);padding:2px 16px;border-radius:12px;font-weight:900;font-size:22px;letter-spacing:.04em;text-transform:uppercase;transform:rotate(-3deg)}
+.gain{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--white);border-radius:999px;padding:3px 12px 3px 8px;font-weight:900}
+.pill svg{width:18px;height:18px}
+details{background:var(--white);border-radius:14px;padding:8px 14px}
+summary{cursor:pointer;font-weight:900}
+details ol{padding-left:20px;margin-top:6px;display:grid;gap:4px}
+
+.stepbox{display:grid;gap:12px;max-width:70ch}
+.steps{list-style:none;padding:0;display:grid;gap:8px}
+.steps li{background:var(--ok-soft);border-radius:14px;padding:8px 14px;font-size:15px}
+.steps li em{display:block;font-style:normal;color:var(--ink-2);font-weight:700;font-size:14px}
+.stepnow{background:var(--white);border:4px solid var(--teal);border-radius:20px;padding:14px 16px;display:grid;gap:10px}
+.stepnow form{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.stepfb{color:var(--coral-d);font-weight:800}
+.quitbar{background:var(--white);border-radius:18px;padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+
+/* kết quả, cửa hàng, xếp hạng, hồ sơ */
+.big-stars{display:flex;gap:6px;justify-content:center;color:var(--sun-d)}
+.big-stars svg{width:56px;height:56px}
+.big-stars .off{color:#e7dcc2}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--white);border-radius:18px;padding:10px 14px;display:grid;gap:0}
+.stat b{font-size:26px;font-weight:900;line-height:1.2}
+.stat span{font-size:13px;color:var(--ink-2);font-weight:800}
+.center{text-align:center}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.item{background:var(--white);border-radius:22px;padding:16px;display:grid;gap:8px;align-content:start}
+.item h3{font-size:18px;font-weight:900}
+.price{display:inline-flex;align-items:center;gap:6px;font-weight:900}
+.price svg{width:18px;height:18px}
+.lb{list-style:none;padding:0;display:grid;gap:8px}
+.lb li{display:grid;grid-template-columns:34px 44px 1fr auto;gap:12px;align-items:center;background:var(--white);border-radius:18px;padding:8px 14px}
+.lb li.me{background:#fdf0c8;box-shadow:inset 0 0 0 3px var(--sun)}
+.lb .rk{font-weight:900;font-size:20px;text-align:center;color:var(--ink-2)}
+.lb .nm{display:grid;line-height:1.2;min-width:0}
+.lb .nm b{overflow-wrap:anywhere}
+.lb .nm small{color:var(--ink-2);font-weight:700}
+.lb .xp{font-weight:900}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{font:800 15px var(--font);border:3px solid var(--line);background:var(--white);border-radius:999px;padding:6px 16px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.code{font:900 30px var(--font);letter-spacing:.14em;background:var(--white);border-radius:16px;padding:6px 18px;display:inline-block}
+.inline-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.txt{font:800 18px var(--font);border:4px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--white);min-width:0;width:220px;max-width:100%}
+.avpick{display:flex;flex-wrap:wrap;gap:8px}
+.avpick button{border:4px solid transparent;border-radius:50%;padding:0;background:none;cursor:pointer}
+.avpick button[aria-pressed="true"]{border-color:var(--ink)}
+.matrix{display:grid;grid-template-columns:minmax(90px,auto) repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}
+.matrix .h{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);align-self:end}
+.matrix .r{font-weight:800;align-self:center;font-size:14px}
+.cell{border-radius:12px;padding:6px;text-align:center;font-weight:900;font-size:15px;border:2px dashed var(--line);color:var(--ink-2)}
+.cell small{display:block;font-weight:700;font-size:11px}
+.cell.high{background:var(--ok-soft);border:2px solid var(--ok);color:var(--ok)}
+.cell.mid{background:#fdf0c8;border:2px solid var(--sun-d);color:var(--ink)}
+.cell.low{background:var(--bad-soft);border:2px solid var(--coral);color:var(--coral-d)}
+.mistakes{list-style:none;padding:0;display:grid;gap:14px}
+.mrow{display:flex;justify-content:space-between;gap:12px;font-weight:900}
+.bar{height:12px;background:var(--bad-soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral)}
+.tip{font-size:14px;color:var(--ink-2);font-weight:700;max-width:64ch}
+.note{background:var(--card-2);border-radius:16px;padding:12px 16px;font-weight:700;max-width:70ch}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--white);padding:10px 18px;border-radius:999px;font-weight:800;z-index:20;max-width:90vw}
+.check{display:flex;gap:10px;align-items:center;font-weight:800;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--teal-d)}
+
+@media (max-width:560px){
+  .card,.qcard{padding:16px;border-radius:24px}
+  .qtext{font-size:21px}
+  .opts{grid-template-columns:1fr}
+  .opt{min-height:64px;padding:10px 14px}
+  .field label{min-width:0;flex-basis:100%}
+  .dg-row{grid-template-columns:1fr;gap:4px}
+  .dg-label{text-align:left}
+  .lb li{grid-template-columns:28px 40px 1fr auto;gap:8px}
+  .matrix{grid-template-columns:minmax(70px,auto) repeat(3,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:no-preference){.stamp{animation:pop .25s ease-out}@keyframes pop{from{transform:rotate(-3deg) scale(1.5);opacity:0}}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+<div class="app" id="app"></div>
+<script>
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const fr=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return{n:n/g,d:d/g}};
+const feq=(x,y)=>x.n===y.n&&x.d===y.d;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fracHTML=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const mixHTML=(w,a,b)=>`<span class="mix">${w}${fracHTML(a,b)}</span>`;
+const valHTML=(v,kind)=>kind==='frac'&&v.d!==1?fracHTML(v.n,v.d):String(v.n/v.d);
+const num=v=>typeof v==='number'?fr(v):v;
+const TR=(vals,tag,msg)=>({vals:Object.fromEntries(Object.entries(vals).map(([k,v])=>[k,num(v)])),tag,msg});
+const I=(id,label,unit,ans)=>({id,label,unit,kind:'int',ans:fr(ans)});
+const F=(id,label,ans)=>({id,label,unit:'',kind:'frac',ans});
+const ST=(q,ans,hint,explain,kind='int')=>({q,kind,ans:num(ans),hint,explain});
+
+/* ---------- sơ đồ ---------- */
+const BARS=(rows,note,title='Sơ đồ đoạn thẳng')=>({rows,note,title});
+const barsHTML=d=>{
+  if(d.html)return d.html;
+  const mx=Math.max(...d.rows.map(r=>r.parts.reduce((s,p)=>s+p.w,0)));
+  return `<div class="dg"><div class="dg-title">${d.title}</div>${d.rows.map(r=>{
+    const tot=r.parts.reduce((s,p)=>s+p.w,0);
+    return `<div class="dg-row"><span class="dg-label">${r.label}</span><div class="dg-track"><div class="dg-bar" style="width:${(tot/mx*100).toFixed(1)}%">${r.parts.map(p=>`<span class="dg-p ${p.k}" style="flex:${p.w} 1 0">${p.t||''}</span>`).join('')}</div></div></div>`}).join('')}${d.note?`<div class="dg-note">${d.note}</div>`:''}</div>`;
+};
+const SVG_PARA=(a,h)=>`<div class="dg"><div class="dg-title">Hình vẽ</div><svg viewBox="0 0 300 140" class="shape" role="img" aria-label="Hình bình hành, đáy ${a} cm, chiều cao ${h} cm"><polygon points="50,110 220,110 270,24 100,24" class="sh"/><line x1="100" y1="24" x2="100" y2="110" class="dsh"/><path d="M100 98h12v12" class="dsh" fill="none"/><text x="135" y="130" class="lab" text-anchor="middle">đáy ${a} cm</text><text x="92" y="72" class="lab" text-anchor="end">cao ${h} cm</text></svg></div>`;
+const SVG_RHOMB=(d1,d2)=>`<div class="dg"><div class="dg-title">Hình vẽ</div><svg viewBox="0 0 300 140" class="shape" role="img" aria-label="Hình thoi, hai đường chéo ${d1} cm và ${d2} cm"><polygon points="150,10 260,70 150,130 40,70" class="sh"/><line x1="40" y1="70" x2="260" y2="70" class="dsh"/><line x1="150" y1="10" x2="150" y2="130" class="dsh"/><text x="205" y="62" class="lab" text-anchor="middle">${d1} cm</text><text x="158" y="40" class="lab">${d2} cm</text></svg></div>`;
+
+const TOPICS=[
+  {id:'th',name:'Tổng và hiệu',sub:'Sơ đồ đoạn thẳng, số chẵn, tuổi',hue:'#6bbfb5'},
+  {id:'tb',name:'Trung bình cộng',sub:'Tìm trung bình, tìm số còn thiếu',hue:'#f6d06f'},
+  {id:'ps',name:'Phân số',sub:'Quy đồng, phân số của một số',hue:'#e8736f'},
+  {id:'hs',name:'Phân số lớn hơn 1',sub:'Hỗn số, cộng nhiều phân số',hue:'#9b8cf0'},
+  {id:'so',name:'So sánh phân số',sub:'Quy đồng, xếp thứ tự, đếm phân số',hue:'#6fa8dc'},
+  {id:'hh',name:'Hình học',sub:'Hình bình hành, hình thoi, chữ nhật',hue:'#7cc47a'},
+  {id:'dv',name:'Toán đố',sub:'Nhiều dữ kiện, tổng–tỉ, hiệu–tỉ',hue:'#f29f67'}
+];
+const STAGES=['Khởi động','Tăng tốc','Thử thách'];
+const PLAN=[1,1,1,1,2,2,2,3,3,3];
+
+const TAGS={
+  swap:{label:'Đặt ngược hai kết quả',topic:'th',level:1,tip:'Số lớn = số bé + hiệu. Luôn thử lại: số lớn trừ số bé có đúng bằng hiệu không?'},
+  splitSum:{label:'Chia đôi tổng mà bỏ qua hiệu',topic:'th',level:1,tip:'Chia đôi tổng chỉ cho hai số bằng nhau. Phải bớt phần hơn đi trước.'},
+  noHalf:{label:'Quên chia đôi',topic:'th',level:1,tip:'Tổng trừ hiệu là hai lần số bé. Phải chia cho 2 mới ra một số.'},
+  gapCount:{label:'Đếm thiếu một bước nhảy',topic:'th',level:2,tip:'Có k số ở giữa thì có k + 1 khoảng cách. Vẽ sơ đồ rồi đếm khoảng cách, không đếm số.'},
+  forgetShift:{label:'Quên lùi số năm khi tính tuổi',topic:'th',level:3,tip:'Tổng tuổi của "sau mấy năm nữa" cho ra tuổi lúc đó. Muốn tuổi hiện nay phải trừ số năm.'},
+  shiftWrong:{label:'Cộng thêm năm thay vì trừ',topic:'th',level:3,tip:'Sau mấy năm nữa thì lớn hơn hiện nay, nên từ lúc đó về hiện nay là phép trừ.'},
+  avgNoDiv:{label:'Quên chia cho số các số hạng',topic:'tb',level:1,tip:'Trung bình cộng = tổng : số các số hạng. Đếm đủ số hạng rồi mới chia.'},
+  avgCount:{label:'Chia cho sai số các số hạng',topic:'tb',level:1,tip:'Đếm lại số hạng trong đề. Có bao nhiêu số thì chia cho bấy nhiêu.'},
+  avgNoMult:{label:'Quên nhân trung bình với số số hạng',topic:'tb',level:2,tip:'Biết trung bình thì tìm tổng bằng cách nhân với số số hạng.'},
+  avgNoSub:{label:'Quên trừ các số đã biết',topic:'tb',level:2,tip:'Số cần tìm = tổng tất cả − tổng các số đã biết.'},
+  avgTotal:{label:'Tính tổng với sai số số hạng',topic:'tb',level:2,tip:'Tổng của n số = trung bình × n, tính cả số chưa biết.'},
+  avgDiff:{label:'Lấy hiệu hai trung bình',topic:'tb',level:3,tip:'Hiệu hai trung bình không phải là số được thêm. Tính tổng mới và tổng cũ trước.'},
+  avgNew:{label:'Nhầm trung bình mới là số thêm',topic:'tb',level:3,tip:'Trung bình mới là của cả nhóm. Số thêm = tổng mới − tổng cũ.'},
+  avgOld:{label:'Tính tổng mới với số lượng cũ',topic:'tb',level:3,tip:'Sau khi thêm, cả nhóm có n + 1 số. Tổng mới = trung bình mới × (n + 1).'},
+  fracAddDen:{label:'Cộng hoặc trừ cả tử lẫn mẫu',topic:'ps',level:1,tip:'Khác mẫu số thì quy đồng trước. Mẫu số chung giữ nguyên, chỉ cộng hoặc trừ tử số.'},
+  fracNoScale:{label:'Quy đồng nhưng quên nhân tử số',topic:'ps',level:1,tip:'Nhân mẫu với số nào thì tử cũng nhân với số đó.'},
+  unreduced:{label:'Chưa rút gọn phân số',topic:'ps',level:1,tip:'Chia cả tử và mẫu cho ước chung lớn nhất cho đến khi không chia được nữa.'},
+  fracRemain:{label:'Tìm phần đã dùng, quên phần còn lại',topic:'ps',level:2,tip:'Đọc kỹ câu hỏi: hỏi phần còn lại thì phải lấy cả số trừ đi phần đã dùng.'},
+  fracDivOnly:{label:'Chỉ chia cho mẫu, quên nhân với tử',topic:'ps',level:2,tip:'a/b của một số: chia số đó cho b, rồi nhân với a.'},
+  fracInvert:{label:'Nhân ngược phân số',topic:'ps',level:2,tip:'Lấy a/b của một số thì chia cho b rồi nhân a, không nhân với b/a.'},
+  fracWhole:{label:'Lấy phân số của cả số thay vì số còn lại',topic:'ps',level:3,tip:'Cụm "của số còn lại" nghĩa là tính trên phần còn lại sau bước một.'},
+  fracOneStep:{label:'Dừng sau bước một',topic:'ps',level:3,tip:'Bài có hai ngày thì phải trừ cả hai ngày. Gạch chân từng ngày trong đề.'},
+  fracReadLeft:{label:'Trả lời phần đã làm thay vì phần còn lại',topic:'ps',level:3,tip:'Gạch chân câu hỏi cuối cùng: hỏi phần đã đọc hay phần chưa đọc?'},
+  mixAdd:{label:'Cộng phần nguyên với tử số',topic:'hs',level:1,tip:'Hỗn số: nhân phần nguyên với mẫu số, rồi mới cộng tử số. Mẫu số giữ nguyên.'},
+  cmpNum:{label:'Chỉ so sánh tử số',topic:'so',level:1,tip:'Mẫu số khác nhau thì các phần không bằng nhau. Quy đồng mẫu số rồi mới so sánh tử số.'},
+  cmpDen:{label:'Nghĩ mẫu số lớn thì phân số lớn',topic:'so',level:1,tip:'Mẫu số càng lớn thì mỗi phần càng nhỏ. Quy đồng để so sánh cho chắc.'},
+  cmpDir:{label:'Xếp ngược thứ tự',topic:'so',level:2,tip:'Đọc kỹ đề: từ bé đến lớn hay từ lớn đến bé. Viết dấu < hoặc > thật rõ.'},
+  cmpEdge:{label:'Đếm thừa đầu mút',topic:'so',level:3,tip:'"Lớn hơn" và "bé hơn" không tính hai đầu. Số cần đếm = tử số lớn − tử số bé − 1.'},
+  hhAdd:{label:'Cộng thay vì nhân',topic:'hh',level:1,tip:'Diện tích là số ô vuông phủ kín hình, nên phải nhân hai kích thước.'},
+  hhHalf:{label:'Chia 2 khi không cần',topic:'hh',level:1,tip:'Chia 2 là công thức của tam giác. Hình bình hành lấy đáy × chiều cao.'},
+  hhNoHalf:{label:'Quên chia 2 ở hình thoi',topic:'hh',level:1,tip:'Diện tích hình thoi = (đường chéo này × đường chéo kia) : 2.'},
+  hhPerim:{label:'Nhầm chu vi với tổng hai cạnh',topic:'hh',level:2,tip:'Chu vi gồm 2 chiều dài và 2 chiều rộng. Tổng chiều dài và chiều rộng là nửa chu vi.'},
+  hhHalfOnly:{label:'Dừng ở nửa chu vi',topic:'hh',level:2,tip:'Nửa chu vi mới là tổng hai cạnh. Còn phải tìm từng cạnh rồi mới tính diện tích.'},
+  dvStop:{label:'Dừng trước bước cuối',topic:'dv',level:1,tip:'Gạch chân câu hỏi cuối rồi đối chiếu với kết quả em vừa tìm được.'},
+  dvQty:{label:'Quên nhân với số lượng',topic:'dv',level:1,tip:'Giá một ki-lô-gam phải nhân với số ki-lô-gam đã mua.'},
+  dvMiss:{label:'Bỏ sót một khoản',topic:'dv',level:1,tip:'Đề có mấy món thì phải tính đủ mấy món. Đánh dấu từng món khi tính.'},
+  ratioSumDiff:{label:'Nhầm tổng và hiệu số phần',topic:'dv',level:2,tip:'Biết tổng thì chia cho TỔNG số phần. Biết hiệu thì chia cho HIỆU số phần.'},
+  ratioOnePart:{label:'Dừng ở giá trị một phần',topic:'dv',level:2,tip:'Tìm được một phần rồi còn phải nhân với số phần của từng đại lượng.'},
+  dvAskTarget:{label:'Trả lời chưa đúng đại lượng được hỏi',topic:'dv',level:3,tip:'Cuối bài, đọc lại câu hỏi: hỏi một bạn hay hỏi cả hai bạn?'},
+  arith:{label:'Sai tính toán nhỏ',topic:null,tip:'Cách làm có vẻ đúng. Tính lại từng phép tính, có thể thử phép tính ngược để kiểm tra.'},
+  other:{label:'Chưa rõ nguyên nhân',topic:null,tip:'Làm từng bước để máy chỉ ra bước nào bị lệch.'}
+};
+
+const finalize=p=>{
+  p.traps=(p.traps||[]).filter(t=>!Object.entries(t.vals).every(([id,v])=>feq(v,p.fields.find(f=>f.id===id).ans)));
+  const seen=new Set();
+  p.traps=p.traps.filter(t=>{const k=JSON.stringify(t.vals);if(seen.has(k))return false;seen.add(k);return true});
+  if(!p.answerText)p.answerText=p.fields.map(f=>`${f.label}: ${valHTML(f.ans,f.kind)}${f.unit?' '+f.unit:''}`).join('; ');
+  if(p.fields.length&&!p.mcField)p.mcField=p.fields[0].id;
+  return p;
+};
+const GEN={};
+
+/* ================= TỔNG VÀ HIỆU ================= */
+const CTX1=[
+  {big:'Thùng A',small:'Thùng B',unit:'lít',vb:'chứa',st:(S,D)=>`Hai thùng chứa tất cả ${S} lít dầu. Thùng A chứa nhiều hơn thùng B ${D} lít.`,qa:'Hỏi mỗi thùng chứa bao nhiêu lít dầu?'},
+  {big:'Lớp 4A',small:'Lớp 4B',unit:'cây',vb:'trồng được',st:(S,D)=>`Hai lớp trồng được tất cả ${S} cây. Lớp 4A trồng nhiều hơn lớp 4B ${D} cây.`,qa:'Hỏi mỗi lớp trồng được bao nhiêu cây?'},
+  {big:'Bình',small:'An',unit:'viên bi',vb:'có',st:(S,D)=>`Bình và An có tất cả ${S} viên bi. Bình có nhiều hơn An ${D} viên.`,qa:'Hỏi mỗi bạn có bao nhiêu viên bi?'},
+  {big:'Mảnh vải xanh',small:'Mảnh vải đỏ',unit:'m',vb:'dài',st:(S,D)=>`Hai mảnh vải dài tất cả ${S} m. Mảnh vải xanh dài hơn mảnh vải đỏ ${D} m.`,qa:'Hỏi mỗi mảnh vải dài bao nhiêu mét?'}
+];
+GEN.th1=()=>{
+  const c=pick(CTX1),sm=rnd(12,70),D=rnd(5,36),S=2*sm+D,bg=sm+D;
+  return finalize({topic:'th',level:1,text:`${c.st(S,D)} ${c.qa}`,mcText:`${c.st(S,D)} Hỏi ${c.big} ${c.vb} bao nhiêu ${c.unit}?`,mcField:'big',
+    diagram:BARS([{label:c.big,parts:[{w:sm,t:'?',k:'q'},{w:D,t:`hơn ${D}`,k:'diff'}]},{label:c.small,parts:[{w:sm,t:'?',k:'q'}]}],`Tổng hai đoạn: ${S}`),
+    fields:[I('big',c.big,c.unit,bg),I('small',c.small,c.unit,sm)],
+    hints:[
+      `Đây là bài tổng – hiệu. Nhìn sơ đồ: nếu cắt bỏ phần dài hơn ${D} thì hai đoạn thế nào?`,
+      `Bớt ${D} khỏi tổng ${S}, còn ${S-D}. Lúc này hai số bằng nhau, mỗi số bằng ${S-D} : 2.`],
+    steps:[
+      ST(`Bớt ${D} ở số lớn thì hai số bằng nhau. Tổng của hai số lúc đó là bao nhiêu?`,S-D,`Lấy tổng ${S} trừ phần hơn ${D}.`,`${S} − ${D} = ${S-D}. Đây là tổng của hai số bằng nhau.`),
+      ST(`Hai số bằng nhau có tổng ${S-D}. Mỗi số là bao nhiêu?`,sm,`Chia ${S-D} cho 2.`,`${S-D} : 2 = ${sm}. Vậy ${c.small} là ${sm}.`),
+      ST(`${c.big} nhiều hơn ${c.small} ${D}. ${c.big} là bao nhiêu?`,bg,`Lấy số bé cộng phần hơn.`,`${sm} + ${D} = ${bg}. Vậy ${c.big} là ${bg}.`)],
+    traps:[
+      TR({small:S-D,big:S},'noHalf',`Em lấy ${S} − ${D} = ${S-D} rồi dừng lại. ${S-D} là tổng của hai số bằng nhau, nên mỗi số phải là ${S-D} : 2 = ${sm}.`),
+      TR({big:fr(S,2),small:fr(S,2)},'splitSum',`Chia đôi tổng chỉ đúng khi hai số bằng nhau. Ở đây số lớn hơn số bé ${D}, nên không thể cùng bằng ${S}/2.`)]});
+};
+GEN.th2=()=>{
+  const a=2*rnd(5,45),k=rnd(3,12),D=2*(k+1),b=a+D,S=a+b;
+  return finalize({topic:'th',level:2,text:`Tìm hai số chẵn, biết tổng của chúng bằng ${S} và giữa hai số đó có ${k} số chẵn khác.`,
+    mcText:`Hai số chẵn có tổng bằng ${S}, giữa hai số đó có ${k} số chẵn khác. Số lớn là số nào?`,mcField:'big',
+    diagram:BARS([{label:'Số lớn',parts:[{w:a,t:'?',k:'q'},{w:D,t:'hơn ?',k:'diff'}]},{label:'Số bé',parts:[{w:a,t:'?',k:'q'}]}],`Tổng: ${S} · giữa hai số có ${k} số chẵn khác`),
+    fields:[I('big','Số lớn','',b),I('small','Số bé','',a)],
+    hints:[
+      `Viết các số chẵn liên tiếp: số bé, ..., số lớn. Đi từ số bé đến số lớn, em nhảy qua bao nhiêu bước (mỗi bước 2 đơn vị)?`,
+      `Giữa có ${k} số chẵn nên có ${k+1} bước nhảy. Hiệu = ${k+1} × 2 = ${D}. Sau đó giải như bài tổng – hiệu.`],
+    steps:[
+      ST(`Giữa hai số chẵn có ${k} số chẵn khác. Đi từ số bé đến số lớn, em nhảy bao nhiêu bước (mỗi bước 2 đơn vị)?`,k+1,`${k} số ở giữa chia đoạn thành ${k} + 1 khoảng.`,`${k} số ở giữa tạo ra ${k} + 1 = ${k+1} bước nhảy.`),
+      ST(`Vậy hiệu của hai số là bao nhiêu?`,D,`Mỗi bước nhảy là 2 đơn vị.`,`Hiệu = ${k+1} × 2 = ${D}.`),
+      ST(`Tổng ${S}, hiệu ${D}. Số bé là bao nhiêu?`,a,`Số bé = (tổng − hiệu) : 2.`,`(${S} − ${D}) : 2 = ${a}.`),
+      ST(`Số lớn là bao nhiêu?`,b,`Số lớn = số bé + hiệu.`,`${a} + ${D} = ${b}.`)],
+    traps:[TR({big:(S+2*k)/2,small:(S-2*k)/2},'gapCount',`Có ${k} số chẵn ở giữa thì có ${k+1} khoảng cách, không phải ${k}. Hiệu phải là ${D}, em đang dùng hiệu ${2*k}.`)]});
+};
+const CTX3=[
+  {o:'mẹ',y:'con',pair:'hai mẹ con',D:[24,34],now:[5,11]},
+  {o:'bố',y:'con',pair:'hai bố con',D:[26,36],now:[4,10]},
+  {o:'cô',y:'cháu',pair:'cô và cháu',D:[18,28],now:[5,11]},
+  {o:'chị',y:'em',pair:'hai chị em',D:[3,9],now:[5,11]}
+];
+GEN.th3=()=>{
+  const c=pick(CTX3),cn=rnd(...c.now),D=rnd(...c.D),t=rnd(2,6),cl=cn+t,S2=2*cl+D;
+  const st=`Hiện nay ${c.o} hơn ${c.y} ${D} tuổi. Sau ${t} năm nữa, tổng số tuổi của ${c.pair} là ${S2} tuổi.`;
+  return finalize({topic:'th',level:3,text:`${st} Hỏi hiện nay mỗi người bao nhiêu tuổi?`,mcText:`${st} Hỏi hiện nay ${c.y} bao nhiêu tuổi?`,mcField:'small',
+    diagram:BARS([{label:`${cap(c.o)} sau ${t} năm`,parts:[{w:cl,t:'?',k:'q'},{w:D,t:`hơn ${D}`,k:'diff'}]},{label:`${cap(c.y)} sau ${t} năm`,parts:[{w:cl,t:'?',k:'q'}]}],`Tổng tuổi sau ${t} năm: ${S2}`),
+    fields:[I('big',`${cap(c.o)} hiện nay`,'tuổi',cn+D),I('small',`${cap(c.y)} hiện nay`,'tuổi',cn)],
+    hints:[
+      `Hiệu số tuổi không bao giờ thay đổi. Hãy tính tuổi hai người sau ${t} năm nữa trước, rồi lùi về hiện nay.`,
+      `Sau ${t} năm: tổng ${S2}, hiệu ${D}. Tuổi ${c.y} khi đó = (${S2} − ${D}) : 2. Sau đó trừ ${t} năm.`],
+    steps:[
+      ST(`Sau ${t} năm nữa, ${c.o} hơn ${c.y} bao nhiêu tuổi?`,D,`Hai người cùng lớn thêm ${t} tuổi.`,`Hiệu số tuổi không đổi theo thời gian, luôn là ${D}.`),
+      ST(`Sau ${t} năm, tổng ${S2}, hiệu ${D}. Lúc đó ${c.y} bao nhiêu tuổi?`,cl,`Số bé = (tổng − hiệu) : 2.`,`(${S2} − ${D}) : 2 = ${cl}.`),
+      ST(`Vậy hiện nay ${c.y} bao nhiêu tuổi?`,cn,`Lùi về hiện nay: trừ ${t} năm.`,`${cl} − ${t} = ${cn}.`),
+      ST(`Hiện nay ${c.o} bao nhiêu tuổi?`,cn+D,`Tuổi ${c.o} = tuổi ${c.y} + hiệu.`,`${cn} + ${D} = ${cn+D}.`)],
+    traps:[
+      TR({small:cl},'forgetShift',`${cl} là tuổi ${c.y} SAU ${t} năm nữa, vì ${S2} là tổng tuổi lúc đó. Hiện nay ${c.y} ít hơn ${t} tuổi: ${cl} − ${t} = ${cn}.`),
+      TR({small:cl+t},'shiftWrong',`Sau ${t} năm thì ${c.y} lớn hơn hiện nay. Từ lúc đó lùi về hiện nay phải trừ ${t}, không phải cộng.`),
+      TR({small:cn,big:cl+D},'forgetShift',`${cap(c.y)} đúng rồi. Nhưng ${cl+D} là tuổi ${c.o} sau ${t} năm nữa. Hiện nay ${c.o} = ${cn} + ${D} = ${cn+D}.`)]});
+};
+
+/* ================= TRUNG BÌNH CỘNG ================= */
+const listVN=a=>a.length>1?a.slice(0,-1).join(', ')+' và '+a[a.length-1]:String(a[0]);
+const CTX_TB1=[
+  {unit:'kg',tx:(n,l)=>`Trong ${n} ngày, một cửa hàng bán được lần lượt ${l} kg gạo. Hỏi trung bình mỗi ngày cửa hàng bán được bao nhiêu ki-lô-gam gạo?`},
+  {unit:'trang',tx:(n,l)=>`Lan đọc sách trong ${n} ngày, mỗi ngày đọc lần lượt ${l} trang. Hỏi trung bình mỗi ngày Lan đọc được bao nhiêu trang?`},
+  {unit:'cái áo',tx:(n,l)=>`Một xưởng may trong ${n} tháng may được lần lượt ${l} cái áo. Hỏi trung bình mỗi tháng xưởng may được bao nhiêu cái áo?`}
+];
+GEN.tb1=()=>{
+  for(;;){
+    const c=pick(CTX_TB1),n=rnd(4,6),avg=rnd(18,60),a=[];
+    for(let i=0;i<n-1;i++)a.push(avg+rnd(-15,15));
+    const last=n*avg-a.reduce((x,y)=>x+y,0);
+    if(last<Math.max(5,avg-18)||last>avg+18)continue;
+    a.push(last);const sum=n*avg;
+    return finalize({topic:'tb',level:1,text:c.tx(n,listVN(a)),
+      fields:[I('avg','Trung bình mỗi lần',c.unit,avg)],
+      hints:[`Trung bình cộng = tổng các số : số các số hạng. Đề bài có bao nhiêu số?`,`Cộng cả ${n} số trước: ${a.join(' + ')} = ${sum}. Rồi chia cho ${n}.`],
+      steps:[
+        ST(`Tổng của ${n} số trong đề là bao nhiêu?`,sum,`Cộng lần lượt các số.`,`${a.join(' + ')} = ${sum}.`),
+        ST(`Chia tổng cho số các số hạng. Trung bình cộng là bao nhiêu?`,avg,`Có ${n} số nên chia cho ${n}.`,`${sum} : ${n} = ${avg}.`)],
+      traps:[
+        TR({avg:sum},'avgNoDiv',`${sum} là tổng của ${n} số. Muốn tìm trung bình cộng còn phải chia tổng cho ${n}.`),
+        TR({avg:fr(sum,n-1)},'avgCount',`Có ${n} số hạng nên chia cho ${n}, không phải cho ${n-1}.`),
+        TR({avg:fr(sum,n+1)},'avgCount',`Có ${n} số hạng nên chia cho ${n}, không phải cho ${n+1}.`)]});
+  }
+};
+const NAMES=['Nam','Hà','Lan','Minh','Hoa'],NUMW={4:'Bốn',5:'Năm'};
+GEN.tb2=()=>{
+  for(;;){
+    const n=rnd(4,5),avg=rnd(30,38),known=[];
+    for(let i=0;i<n-1;i++)known.push(rnd(26,42));
+    const ks=known.reduce((x,y)=>x+y,0),tot=n*avg,m=tot-ks;
+    if(m<25||m>45)continue;
+    const who=NAMES[n-1],names=NAMES.slice(0,n);
+    return finalize({topic:'tb',level:2,
+      text:`${NUMW[n]} bạn ${listVN(names)} có cân nặng trung bình là ${avg} kg. ${known.map((k,i)=>`${names[i]} nặng ${k} kg`).join(', ')}. Hỏi ${who} nặng bao nhiêu ki-lô-gam?`,
+      diagram:BARS([{label:'Cả nhóm',parts:[...known.map((k,i)=>({w:k,t:names[i]+' '+k,k:'known'})),{w:m,t:who+' ?',k:'q'}]}],`Trung bình ${avg} kg · ${n} bạn`,'Sơ đồ tổng cân nặng'),
+      fields:[I('m',`${who} nặng`,'kg',m)],
+      hints:[`Biết trung bình và số bạn thì tìm được tổng cân nặng của cả nhóm. Sau đó bớt đi cân nặng các bạn đã biết.`,`Tổng cân nặng ${n} bạn = ${avg} × ${n} = ${tot}. Tổng ${n-1} bạn đã biết = ${known.join(' + ')} = ${ks}.`],
+      steps:[
+        ST(`Trung bình ${avg} kg cho ${n} bạn. Tổng cân nặng của ${n} bạn là bao nhiêu?`,tot,`Tổng = trung bình × số bạn.`,`${avg} × ${n} = ${tot}.`),
+        ST(`Tổng cân nặng của ${n-1} bạn đã biết là bao nhiêu?`,ks,`Cộng các số đã cho.`,`${known.join(' + ')} = ${ks}.`),
+        ST(`${who} nặng bao nhiêu ki-lô-gam?`,m,`Lấy tổng cả nhóm trừ tổng các bạn đã biết.`,`${tot} − ${ks} = ${m}.`)],
+      traps:[
+        TR({m:avg},'avgNoMult',`${avg} là trung bình của cả nhóm, chưa phải cân nặng của ${who}. Phải nhân ${avg} với ${n} để ra tổng rồi mới trừ.`),
+        TR({m:tot},'avgNoSub',`${tot} là tổng cân nặng cả ${n} bạn. Còn phải trừ cân nặng ${n-1} bạn đã biết (${ks}).`),
+        TR({m:(n-1)*avg-ks},'avgTotal',`Tổng phải tính cho cả ${n} bạn, kể cả ${who}: ${avg} × ${n} = ${tot}, không phải ${avg} × ${n-1}.`)]});
+  }
+};
+GEN.tb3=()=>{
+  const n=rnd(4,6),A=rnd(132,140),df=rnd(1,2),B=A+df,x=(n+1)*B-n*A;
+  return finalize({topic:'tb',level:3,
+    text:`${n} bạn trong tổ 1 có chiều cao trung bình là ${A} cm. Khi bạn Lan chuyển đến tổ, chiều cao trung bình của cả tổ (${n+1} bạn) là ${B} cm. Hỏi bạn Lan cao bao nhiêu xăng-ti-mét?`,
+    fields:[I('x','Bạn Lan cao','cm',x)],
+    hints:[`Trung bình thay đổi nên em không thể lấy hiệu hai trung bình. Hãy tính tổng chiều cao lúc đầu và tổng chiều cao lúc sau.`,`Lúc đầu: ${A} × ${n} = ${A*n}. Lúc sau: ${B} × ${n+1} = ${B*(n+1)}. Phần chênh lệch chính là chiều cao của Lan.`],
+    steps:[
+      ST(`Tổng chiều cao của ${n} bạn lúc đầu là bao nhiêu?`,A*n,`Tổng = trung bình × số bạn.`,`${A} × ${n} = ${A*n}.`),
+      ST(`Tổng chiều cao của ${n+1} bạn sau khi Lan đến là bao nhiêu?`,B*(n+1),`Lúc này có ${n+1} bạn.`,`${B} × ${n+1} = ${B*(n+1)}.`),
+      ST(`Bạn Lan cao bao nhiêu xăng-ti-mét?`,x,`Lấy tổng mới trừ tổng cũ.`,`${B*(n+1)} − ${A*n} = ${x}.`)],
+    traps:[
+      TR({x:B-A},'avgDiff',`${B} − ${A} = ${B-A} chỉ là mức tăng của trung bình. Phải so sánh tổng chiều cao: ${B*(n+1)} − ${A*n}.`),
+      TR({x:B},'avgNew',`${B} là trung bình của cả ${n+1} bạn, chưa phải chiều cao của riêng Lan.`),
+      TR({x:n*(B-A)},'avgOld',`${n} × (${B} − ${A}) chỉ tính phần tăng của ${n} bạn cũ. Cả tổ giờ có ${n+1} bạn, tổng mới = ${B} × ${n+1} = ${B*(n+1)}.`)]});
+};
+
+/* ================= PHÂN SỐ ================= */
+function mkAddSub(topic,level,o={}){
+  const den=[2,3,4,5,6,8,9,10,12];
+  for(;;){
+    const b=pick(den),d=pick(den);if(b===d)continue;
+    const L=lcm(b,d);if(L>36)continue;
+    const plus=o.plusOnly?true:Math.random()<.6;
+    const a=rnd(1,b-1),c=rnd(1,d-1),a2=a*L/b,c2=c*L/d;
+    if(!plus&&a2<=c2)continue;
+    const n=plus?a2+c2:a2-c2,r=fr(n,L);if(r.d===1)continue;
+    if(o.improper&&r.n<=r.d)continue;
+    const op=plus?'+':'−',vb=plus?'cộng':'trừ',wn=plus?a+c:a-c,traps=[];
+    if(plus||b>d)traps.push(TR({r:fr(wn,plus?b+d:b-d)},'fracAddDen',`Không ${vb} tử với tử và mẫu với mẫu. Khi mẫu số khác nhau phải quy đồng về mẫu số chung ${L} trước.`));
+    if(wn>0)traps.push(TR({r:fr(wn,L)},'fracNoScale',`Em đã đổi mẫu số thành ${L} nhưng tử số chưa nhân theo. ${fracHTML(a,b)} = ${fracHTML(a2,L)} (nhân cả tử và mẫu với ${L/b}).`));
+    return finalize({topic,level,
+      text:`Tính và viết kết quả dưới dạng phân số tối giản${o.improper?' (kết quả lớn hơn 1, em giữ nguyên dạng phân số)':''}: ${fracHTML(a,b)} ${op} ${fracHTML(c,d)} = ?`,
+      diagram:o.noDiagram?undefined:undefined,
+      fields:[F('r','Kết quả',r)],
+      hints:[
+        `Hai phân số khác mẫu số thì chưa ${vb} ngay được. Việc đầu tiên là quy đồng mẫu số.`,
+        `Mẫu số chung nhỏ nhất của ${b} và ${d} là ${L}. ${fracHTML(a,b)} = ${fracHTML(a2,L)} và ${fracHTML(c,d)} = ${fracHTML(c2,L)}. Rồi ${vb} hai tử số và rút gọn.`],
+      steps:[
+        ST(`Mẫu số chung nhỏ nhất của ${b} và ${d} là bao nhiêu?`,L,`Tìm số nhỏ nhất chia hết cho cả ${b} và ${d}.`,`Bội chung nhỏ nhất của ${b} và ${d} là ${L}.`),
+        ST(`Quy đồng ${fracHTML(a,b)} về mẫu số ${L}. Tử số mới là bao nhiêu?`,a2,`Nhân cả tử và mẫu với ${L} : ${b} = ${L/b}.`,`${fracHTML(a,b)} = ${fracHTML(a2,L)} (nhân cả tử và mẫu với ${L/b}).`),
+        ST(`Quy đồng ${fracHTML(c,d)} về mẫu số ${L}. Tử số mới là bao nhiêu?`,c2,`Nhân cả tử và mẫu với ${L} : ${d} = ${L/d}.`,`${fracHTML(c,d)} = ${fracHTML(c2,L)} (nhân cả tử và mẫu với ${L/d}).`),
+        ST(`${a2} ${op} ${c2} bằng bao nhiêu? (đó là tử số của kết quả, mẫu số vẫn là ${L})`,n,`Giữ nguyên mẫu số ${L}, ${vb} hai tử số.`,`${a2} ${op} ${c2} = ${n}, được ${fracHTML(n,L)}.`),
+        ST(`Rút gọn ${fracHTML(n,L)} về phân số tối giản.`,r,`Chia cả tử và mẫu cho ước chung lớn nhất của ${n} và ${L}.`,`ƯCLN(${n}; ${L}) = ${gcd(n,L)}, nên ${fracHTML(n,L)} = ${fracHTML(r.n,r.d)}.`,'frac')],
+      traps});
+  }
+}
+GEN.ps1=()=>mkAddSub('ps',1);
+const CTX_PS2=[
+  {unit:'kg',tx:(N,f)=>`Một cửa hàng có ${N} kg gạo. Ngày đầu cửa hàng bán được ${f} số gạo đó. Hỏi cửa hàng còn lại bao nhiêu ki-lô-gam gạo?`},
+  {unit:'m',tx:(N,f)=>`Một tấm vải dài ${N} m. Người ta đã cắt ${f} tấm vải để may áo. Hỏi tấm vải còn lại bao nhiêu mét?`},
+  {unit:'nghìn đồng',tx:(N,f)=>`Mẹ có ${N} nghìn đồng. Mẹ dùng ${f} số tiền đó để đi chợ. Hỏi mẹ còn lại bao nhiêu nghìn đồng?`},
+  {unit:'m',tx:(N,f)=>`Quãng đường từ nhà đến trường dài ${N} m. Hà đã đi được ${f} quãng đường. Hỏi Hà còn phải đi bao nhiêu mét nữa?`}
+];
+GEN.ps2=()=>{
+  for(;;){
+    const b=pick([3,4,5,6,8]),a=rnd(1,b-1);if(gcd(a,b)!==1)continue;
+    const c=pick(CTX_PS2),m=rnd(6,24),N=b*m,rem=m*(b-a);
+    const parts=[];for(let i=0;i<b;i++)parts.push({w:1,t:'',k:i<a?'used':'q'});
+    return finalize({topic:'ps',level:2,text:c.tx(N,fracHTML(a,b)),
+      diagram:BARS([{label:'Cả số',parts}],`${N} chia thành ${b} phần bằng nhau, ${a} phần đã dùng`,'Sơ đồ phân số'),
+      fields:[I('rem','Còn lại',c.unit,rem)],
+      hints:[`Đề hỏi phần còn lại. Chia cả số đó thành ${b} phần bằng nhau, xem đã dùng mấy phần thì còn lại mấy phần.`,`Mỗi phần là ${N} : ${b} = ${m}. Đã dùng ${a} phần, còn ${b-a} phần.`],
+      steps:[
+        ST(`Chia ${N} thành ${b} phần bằng nhau. Mỗi phần là bao nhiêu?`,m,`Lấy ${N} chia cho mẫu số ${b}.`,`${N} : ${b} = ${m}.`),
+        ST(`Đã dùng ${a} phần. Số đã dùng là bao nhiêu?`,m*a,`Lấy giá trị một phần nhân với tử số ${a}.`,`${m} × ${a} = ${m*a}.`),
+        ST(`Còn lại bao nhiêu?`,rem,`Lấy cả số trừ đi số đã dùng.`,`${N} − ${m*a} = ${rem}.`)],
+      traps:[
+        TR({rem:m*a},'fracRemain',`${m*a} là phần đã dùng (${a}/${b} của ${N}). Đề hỏi phần còn lại: ${N} − ${m*a} = ${rem}.`),
+        TR({rem:m},'fracDivOnly',`${N} : ${b} = ${m} mới là một phần. ${a}/${b} là ${a} phần như thế, và đề còn hỏi phần còn lại.`),
+        TR({rem:fr(N*b,a)},'fracInvert',`Em đã nhân ${N} với ${b}/${a}, bị ngược. Lấy ${a}/${b} của một số là chia số đó cho ${b} rồi nhân với ${a}.`)]});
+  }
+};
+GEN.ps3=()=>{
+  for(;;){
+    const b=pick([3,4,5,6]),a=rnd(1,b-1),d=pick([2,3,4,5]),c=rnd(1,d-1);
+    if(gcd(a,b)!==1||gcd(c,d)!==1)continue;
+    const N=rnd(60,240);if(N%b)continue;
+    const r1=N-N/b*a;if(r1%d)continue;
+    const read1=N/b*a,read2=r1/d*c,rem=r1-read2;
+    const wrongRem=fr(N*b*d-N*a*d-N*c*b,b*d),traps=[];
+    if(wrongRem.n>0)traps.push(TR({rem:wrongRem},'fracWhole',`${fracHTML(c,d)} là của số trang CÒN LẠI sau ngày thứ nhất (${r1} trang), không phải của cả ${N} trang.`));
+    traps.push(TR({rem:N-rem},'fracReadLeft',`${N-rem} là số trang đã đọc. Đề hỏi số trang chưa đọc: ${N} − ${N-rem} = ${rem}.`));
+    traps.push(TR({rem:r1},'fracOneStep',`${r1} là số trang còn lại sau ngày thứ nhất. Còn phải trừ thêm số trang đọc ở ngày thứ hai (${read2}).`));
+    return finalize({topic:'ps',level:3,
+      text:`Một quyển truyện dày ${N} trang. Ngày thứ nhất Hà đọc ${fracHTML(a,b)} số trang. Ngày thứ hai Hà đọc ${fracHTML(c,d)} số trang còn lại. Hỏi sau hai ngày, Hà còn bao nhiêu trang chưa đọc?`,
+      fields:[I('rem','Chưa đọc','trang',rem)],
+      hints:[`Làm lần lượt từng ngày. Ngày thứ hai lấy phân số của số trang còn lại sau ngày thứ nhất, không phải của cả quyển.`,`Ngày 1 đọc ${N} : ${b} × ${a} = ${read1} trang, còn ${r1} trang. Ngày 2 lấy ${c}/${d} của ${r1}.`],
+      steps:[
+        ST(`Ngày thứ nhất Hà đọc bao nhiêu trang?`,read1,`Chia ${N} cho ${b}, rồi nhân với ${a}.`,`${N} : ${b} × ${a} = ${read1}.`),
+        ST(`Sau ngày thứ nhất còn bao nhiêu trang?`,r1,`Lấy cả quyển trừ số trang đã đọc.`,`${N} − ${read1} = ${r1}.`),
+        ST(`Ngày thứ hai Hà đọc bao nhiêu trang? (${c}/${d} của số trang còn lại)`,read2,`Chia ${r1} cho ${d}, rồi nhân với ${c}.`,`${r1} : ${d} × ${c} = ${read2}.`),
+        ST(`Sau hai ngày còn bao nhiêu trang chưa đọc?`,rem,`Lấy số trang còn lại sau ngày 1 trừ số trang đọc ngày 2.`,`${r1} − ${read2} = ${rem}.`)],
+      traps});
+  }
+};
+
+/* ================= PHÂN SỐ LỚN HƠN 1 ================= */
+GEN.hs1=()=>{
+  for(;;){
+    const b=rnd(2,9),a=rnd(1,b-1),w=rnd(1,6);if(gcd(a,b)!==1)continue;
+    const n=w*b+a;
+    return finalize({topic:'hs',level:1,
+      text:`Viết hỗn số ${mixHTML(w,a,b)} dưới dạng phân số.`,
+      fields:[F('r','Phân số',fr(n,b))],
+      hints:[`Mỗi đơn vị nguyên đổi được thành ${b}/${b}. Có ${w} đơn vị nguyên thì được bao nhiêu phần ${b}?`,`${w} × ${b} = ${w*b} phần. Cộng thêm ${a} phần ở phần phân số, mẫu số vẫn là ${b}.`],
+      steps:[
+        ST(`${w} đơn vị nguyên bằng bao nhiêu phần ${b}? (tính ${w} × ${b})`,w*b,`Mỗi đơn vị nguyên có ${b} phần.`,`${w} × ${b} = ${w*b} (phần ${b}).`),
+        ST(`Cộng thêm ${a} phần nữa. Tử số mới là bao nhiêu?`,n,`Lấy ${w*b} cộng ${a}.`,`${w*b} + ${a} = ${n}.`),
+        ST(`Viết phân số, mẫu số giữ nguyên là ${b}.`,fr(n,b),`Tử số là ${n}, mẫu số là ${b}.`,`${mixHTML(w,a,b)} = ${fracHTML(n,b)}.`,'frac')],
+      traps:[TR({r:fr(w+a,b)},'mixAdd',`Em lấy ${w} + ${a} = ${w+a}. Phải nhân phần nguyên với mẫu số trước: ${w} × ${b} = ${w*b}, rồi mới cộng ${a}.`)]});
+  }
+};
+GEN.hs2=()=>mkAddSub('hs',2,{plusOnly:true,improper:true});
+GEN.hs3=()=>{
+  const den=[2,3,4,6,12];
+  for(;;){
+    const b=pick(den),d=pick(den),f=pick(den);
+    if(b===d&&d===f)continue;
+    const L=lcm(lcm(b,d),f),a=rnd(1,b-1),c=rnd(1,d-1),e=rnd(1,f-1);
+    const a2=a*L/b,c2=c*L/d,e2=e*L/f,n=a2+c2-e2;
+    if(n<=0)continue;
+    const r=fr(n,L);if(r.d===1)continue;
+    const wn=a+c-e,traps=[];
+    if(wn>0)traps.push(TR({r:fr(wn,L)},'fracNoScale',`Em đã đổi mẫu số thành ${L} nhưng tử số chưa nhân theo. Ví dụ ${fracHTML(a,b)} = ${fracHTML(a2,L)}.`));
+    if(wn>0&&b+d-f>0)traps.push(TR({r:fr(wn,b+d-f)},'fracAddDen',`Không cộng, trừ mẫu số với nhau. Quy đồng về mẫu số chung ${L}, rồi chỉ tính trên tử số.`));
+    return finalize({topic:'hs',level:3,
+      text:`Tính và viết kết quả dưới dạng phân số tối giản: ${fracHTML(a,b)} + ${fracHTML(c,d)} − ${fracHTML(e,f)} = ?`,
+      fields:[F('r','Kết quả',r)],
+      hints:[`Ba phân số có mẫu số khác nhau. Tìm một mẫu số chung chia hết cho cả ba mẫu số.`,`Mẫu số chung là ${L}: ${fracHTML(a,b)} = ${fracHTML(a2,L)}, ${fracHTML(c,d)} = ${fracHTML(c2,L)}, ${fracHTML(e,f)} = ${fracHTML(e2,L)}. Rồi tính ${a2} + ${c2} − ${e2}.`],
+      steps:[
+        ST(`Mẫu số chung nhỏ nhất của ${b}, ${d} và ${f} là bao nhiêu?`,L,`Tìm số nhỏ nhất chia hết cho cả ba mẫu số.`,`Bội chung nhỏ nhất của ${b}, ${d}, ${f} là ${L}.`),
+        ST(`Quy đồng ${fracHTML(a,b)} về mẫu số ${L}. Tử số mới là bao nhiêu?`,a2,`Nhân cả tử và mẫu với ${L/b}.`,`${fracHTML(a,b)} = ${fracHTML(a2,L)}.`),
+        ST(`Quy đồng ${fracHTML(c,d)} về mẫu số ${L}. Tử số mới là bao nhiêu?`,c2,`Nhân cả tử và mẫu với ${L/d}.`,`${fracHTML(c,d)} = ${fracHTML(c2,L)}.`),
+        ST(`Quy đồng ${fracHTML(e,f)} về mẫu số ${L}. Tử số mới là bao nhiêu?`,e2,`Nhân cả tử và mẫu với ${L/f}.`,`${fracHTML(e,f)} = ${fracHTML(e2,L)}.`),
+        ST(`${a2} + ${c2} − ${e2} bằng bao nhiêu? (tử số của kết quả, mẫu số là ${L})`,n,`Tính từ trái sang phải trên các tử số.`,`${a2} + ${c2} − ${e2} = ${n}, được ${fracHTML(n,L)}.`),
+        ST(`Rút gọn ${fracHTML(n,L)} về phân số tối giản.`,r,`Chia cả tử và mẫu cho ƯCLN(${n}; ${L}).`,`ƯCLN(${n}; ${L}) = ${gcd(n,L)}, nên ${fracHTML(n,L)} = ${fracHTML(r.n,r.d)}.`,'frac')],
+      traps});
+  }
+};
+
+/* ================= SO SÁNH PHÂN SỐ ================= */
+const frHTML=f=>fracHTML(f.n,f.d);
+const frBars=(a,b,c,d)=>{
+  const row=(label,n,m)=>({label,parts:Array.from({length:m},(_,i)=>({w:1,t:'',k:i<n?'on':'off'}))});
+  return BARS([row(`${a}/${b}`,a,b),row(`${c}/${d}`,c,d)],'Hai băng giấy dài bằng nhau, tô màu phần của mỗi phân số','Sơ đồ băng giấy');
+};
+GEN.so1=()=>{
+  for(;;){
+    const b=rnd(3,12),d=rnd(3,12);if(b===d)continue;
+    const a=rnd(1,b-1),c=rnd(1,d-1);if(a*d===c*b)continue;
+    const L=lcm(b,d);if(L>60)continue;
+    const firstBig=a*d>c*b,X=firstBig?[a,b]:[c,d],Y=firstBig?[c,d]:[a,b];
+    if(!(Y[0]>X[0]||Y[1]>X[1]))continue;
+    const a2=a*L/b,c2=c*L/d,tag=Y[0]>X[0]?'cmpNum':'cmpDen';
+    const msg=tag==='cmpNum'
+      ?`Em thấy tử số ${Y[0]} lớn hơn ${X[0]} nên chọn ${Y[0]}/${Y[1]}. Nhưng mẫu số khác nhau thì các phần không bằng nhau. Quy đồng về mẫu số ${L}: ${a2}/${L} và ${c2}/${L}.`
+      :`Mẫu số lớn hơn thì mỗi phần nhỏ hơn, không làm phân số lớn hơn. Quy đồng về mẫu số ${L} rồi so sánh tử số: ${a2} và ${c2}.`;
+    return finalize({topic:'so',level:1,mode:'choice',dgHint:true,
+      text:`So sánh ${fracHTML(a,b)} và ${fracHTML(c,d)}. Phân số nào lớn hơn?`,
+      diagram:frBars(a,b,c,d),fields:[],
+      choices:[
+        {html:fracHTML(a,b),ok:firstBig,tag:firstBig?'ok':tag,msg},
+        {html:fracHTML(c,d),ok:!firstBig,tag:!firstBig?'ok':tag,msg},
+        {html:'Hai phân số bằng nhau',ok:false,tag:'other',msg:`Hai phân số không bằng nhau: ${a2}/${L} khác ${c2}/${L}.`}],
+      answerText:`${fracHTML(X[0],X[1])} lớn hơn`,
+      hints:[`Hai phân số có mẫu số khác nhau, các phần không bằng nhau nên chưa so sánh tử số ngay được. Em cần làm cho mẫu số bằng nhau.`,`Quy đồng về mẫu số ${L}: ${fracHTML(a,b)} = ${fracHTML(a2,L)}, ${fracHTML(c,d)} = ${fracHTML(c2,L)}. Phân số nào có tử số lớn hơn thì lớn hơn.`],
+      steps:[
+        ST(`Mẫu số chung nhỏ nhất của ${b} và ${d} là bao nhiêu?`,L,`Tìm số nhỏ nhất chia hết cho cả ${b} và ${d}.`,`Bội chung nhỏ nhất của ${b} và ${d} là ${L}.`),
+        ST(`Quy đồng ${fracHTML(a,b)} về mẫu số ${L}. Tử số mới là bao nhiêu?`,a2,`Nhân cả tử và mẫu với ${L/b}.`,`${fracHTML(a,b)} = ${fracHTML(a2,L)}.`),
+        ST(`Quy đồng ${fracHTML(c,d)} về mẫu số ${L}. Tử số mới là bao nhiêu?`,c2,`Nhân cả tử và mẫu với ${L/d}.`,`${fracHTML(c,d)} = ${fracHTML(c2,L)}.`),
+        ST(`Cùng mẫu số ${L}, tử số lớn hơn là bao nhiêu?`,Math.max(a2,c2),`So sánh ${a2} và ${c2}.`,`${Math.max(a2,c2)} lớn hơn nên phân số ${fracHTML(X[0],X[1])} lớn hơn.`)]});
+  }
+};
+GEN.so2=()=>{
+  const dens=[2,3,4,5,6,8,10,12];
+  for(;;){
+    const fs=[];
+    while(fs.length<3){const b=pick(dens),f=fr(rnd(1,b-1),b);if(f.d>=2&&!fs.some(x=>feq(x,f)))fs.push(f)}
+    const cmp=(x,y)=>x.n*y.d-y.n*x.d;
+    const asc=fs.slice().sort(cmp);
+    const fmt=a=>a.map(frHTML).join(' &lt; ');
+    const correct=fmt(asc);
+    const byNum=fs.slice().sort((x,y)=>x.n-y.n||x.d-y.d),byDen=fs.slice().sort((x,y)=>x.d-y.d||x.n-y.n),desc=asc.slice().reverse();
+    const opts=new Map();opts.set(correct,{html:correct,ok:true,tag:'ok'});
+    const add=(arr,tag,msg)=>{const h=fmt(arr);if(!opts.has(h))opts.set(h,{html:h,ok:false,tag,msg})};
+    add(byNum,'cmpNum',`Em xếp theo tử số. Nhưng mẫu số khác nhau nên phải quy đồng rồi mới so sánh.`);
+    add(byDen,'cmpDen',`Em xếp theo mẫu số. Mẫu số lớn hơn không có nghĩa phân số lớn hơn.`);
+    add(desc,'cmpDir',`Em xếp đúng nhưng ngược chiều. Đề yêu cầu từ bé đến lớn.`);
+    let guard=0;
+    while(opts.size<4&&guard++<30){const perm=shuffle(fs);add(perm,'other',`Chưa đúng. Quy đồng cả ba phân số rồi so sánh tử số.`)}
+    if(opts.size<4)continue;
+    let list=[...opts.values()];
+    if(list.length>4)list=[list[0],...list.slice(1,4)];
+    const shown=shuffle(fs),L=lcm(lcm(shown[0].d,shown[1].d),shown[2].d);
+    return finalize({topic:'so',level:2,mode:'choice',dgHint:true,
+      text:`Sắp xếp các phân số ${shown.map(frHTML).join(', ')} theo thứ tự từ bé đến lớn.`,
+      diagram:BARS(shown.map(f=>({label:`${f.n}/${f.d}`,parts:Array.from({length:f.d},(_,i)=>({w:1,t:'',k:i<f.n?'on':'off'}))})),'Ba băng giấy dài bằng nhau','Sơ đồ băng giấy'),
+      fields:[],choices:shuffle(list),answerText:correct,
+      hints:[`Ba phân số có mẫu số khác nhau. Hãy quy đồng cả ba về cùng một mẫu số rồi so sánh tử số.`,`Mẫu số chung là ${L}. Các tử số sau quy đồng: ${shown.map(f=>f.n*L/f.d).join(', ')}.`],
+      steps:[
+        ST(`Mẫu số chung nhỏ nhất của ${shown.map(f=>f.d).join(', ')} là bao nhiêu?`,L,`Tìm số nhỏ nhất chia hết cho cả ba mẫu số.`,`Bội chung nhỏ nhất là ${L}.`),
+        ...shown.map(f=>ST(`Quy đồng ${frHTML(f)} về mẫu số ${L}. Tử số mới là bao nhiêu?`,f.n*L/f.d,`Nhân cả tử và mẫu với ${L/f.d}.`,`${frHTML(f)} = ${fracHTML(f.n*L/f.d,L)}.`))]});
+  }
+};
+GEN.so3=()=>{
+  for(;;){
+    const m=pick([12,24]),cand=[[1,6],[1,4],[1,3],[1,2],[2,3],[3,4],[5,6]];
+    const lo=pick(cand),hi=pick(cand);
+    const ln=lo[0]*m/lo[1],hn=hi[0]*m/hi[1];
+    if(hn-ln<4)continue;
+    const cnt=hn-ln-1;
+    return finalize({topic:'so',level:3,
+      text:`Có bao nhiêu phân số có mẫu số bằng ${m}, lớn hơn ${fracHTML(lo[0],lo[1])} và bé hơn ${fracHTML(hi[0],hi[1])}?`,
+      fields:[I('c','Số phân số','phân số',cnt)],
+      hints:[`Đổi hai phân số đã cho về mẫu số ${m}. Khi đó chỉ cần đếm các tử số nằm giữa hai tử số mới.`,`${fracHTML(lo[0],lo[1])} = ${fracHTML(ln,m)} và ${fracHTML(hi[0],hi[1])} = ${fracHTML(hn,m)}. Đếm các số nguyên lớn hơn ${ln} và bé hơn ${hn}.`],
+      steps:[
+        ST(`Đổi ${fracHTML(lo[0],lo[1])} về mẫu số ${m}. Tử số là bao nhiêu?`,ln,`Nhân cả tử và mẫu với ${m/lo[1]}.`,`${fracHTML(lo[0],lo[1])} = ${fracHTML(ln,m)}.`),
+        ST(`Đổi ${fracHTML(hi[0],hi[1])} về mẫu số ${m}. Tử số là bao nhiêu?`,hn,`Nhân cả tử và mẫu với ${m/hi[1]}.`,`${fracHTML(hi[0],hi[1])} = ${fracHTML(hn,m)}.`),
+        ST(`Có bao nhiêu số nguyên lớn hơn ${ln} và bé hơn ${hn}?`,cnt,`Không tính ${ln} và ${hn}.`,`Các tử số là ${ln+1}, ${ln+2}, ..., ${hn-1}: có ${hn} − ${ln} − 1 = ${cnt} số.`)],
+      traps:[
+        TR({c:hn-ln},'cmpEdge',`${hn} − ${ln} = ${hn-ln} là hiệu hai tử số, đã tính thừa một đầu mút. "Lớn hơn" và "bé hơn" không tính hai đầu, nên phải trừ thêm 1.`),
+        TR({c:hn-ln+1},'cmpEdge',`Em đã đếm cả hai đầu mút. Đề yêu cầu lớn hơn và bé hơn nên không tính ${ln} và ${hn}.`)]});
+  }
+};
+
+/* ================= HÌNH HỌC ================= */
+GEN.hh1=()=>{
+  if(Math.random()<.55){
+    const a=rnd(8,30),h=rnd(5,20),S=a*h;
+    return finalize({topic:'hh',level:1,
+      text:`Hình bình hành ABCD có đáy dài ${a} cm và chiều cao ${h} cm. Tính diện tích hình bình hành đó.`,
+      diagram:{html:SVG_PARA(a,h)},fields:[I('s','Diện tích','cm²',S)],
+      hints:[`Diện tích hình bình hành bằng độ dài đáy nhân với chiều cao (cùng một đơn vị đo).`,`${a} × ${h} = ?`],
+      steps:[ST(`Diện tích = đáy × chiều cao = ${a} × ${h}. Kết quả là bao nhiêu cm²?`,S,`Nhân độ dài đáy với chiều cao.`,`${a} × ${h} = ${S} (cm²).`)],
+      traps:[
+        TR({s:a+h},'hhAdd',`Diện tích là số ô vuông phủ kín hình nên phải NHÂN đáy với chiều cao: ${a} × ${h} = ${S}.`),
+        TR({s:fr(S,2)},'hhHalf',`Chia 2 là công thức của hình tam giác. Hình bình hành lấy đáy × chiều cao.`)]});
+  }
+  const d1=2*rnd(4,14),d2=rnd(4,16),S=d1*d2/2;
+  return finalize({topic:'hh',level:1,
+    text:`Hình thoi MNPQ có hai đường chéo dài ${d1} cm và ${d2} cm. Tính diện tích hình thoi đó.`,
+    diagram:{html:SVG_RHOMB(d1,d2)},fields:[I('s','Diện tích','cm²',S)],
+    hints:[`Diện tích hình thoi bằng tích hai đường chéo chia cho 2.`,`${d1} × ${d2} = ${d1*d2}, rồi chia cho 2.`],
+    steps:[
+      ST(`Tích hai đường chéo: ${d1} × ${d2} bằng bao nhiêu?`,d1*d2,`Nhân độ dài hai đường chéo.`,`${d1} × ${d2} = ${d1*d2}.`),
+      ST(`Diện tích hình thoi là bao nhiêu cm²?`,S,`Chia tích cho 2.`,`${d1*d2} : 2 = ${S} (cm²).`)],
+    traps:[
+      TR({s:d1*d2},'hhNoHalf',`${d1} × ${d2} = ${d1*d2} chưa phải diện tích. Diện tích hình thoi = (đường chéo × đường chéo) : 2 = ${S}.`),
+      TR({s:d1+d2},'hhAdd',`Diện tích phải NHÂN hai đường chéo (rồi chia 2), không cộng.`)]});
+};
+GEN.hh2=()=>{
+  const w=rnd(5,18),D=rnd(2,9),L=w+D,P=2*(L+w),S=L*w;
+  return finalize({topic:'hh',level:2,
+    text:`Một mảnh vườn hình chữ nhật có chu vi ${P} m, chiều dài hơn chiều rộng ${D} m. Tính diện tích mảnh vườn.`,
+    diagram:BARS([{label:'Chiều dài',parts:[{w:w,t:'?',k:'q'},{w:D,t:`hơn ${D}`,k:'diff'}]},{label:'Chiều rộng',parts:[{w:w,t:'?',k:'q'}]}],`Chu vi: ${P} m`),
+    fields:[I('s','Diện tích','m²',S)],
+    hints:[`Chu vi gồm hai chiều dài và hai chiều rộng. Nửa chu vi là tổng của chiều dài và chiều rộng. Sau đó giải như bài tổng – hiệu.`,`Nửa chu vi = ${P} : 2 = ${P/2}. Tổng ${P/2}, hiệu ${D}: tìm chiều rộng và chiều dài, rồi nhân.`],
+    steps:[
+      ST(`Nửa chu vi (tổng chiều dài và chiều rộng) là bao nhiêu mét?`,P/2,`Chia chu vi cho 2.`,`${P} : 2 = ${P/2}.`),
+      ST(`Chiều rộng là bao nhiêu mét?`,w,`Chiều rộng = (tổng − hiệu) : 2 = (${P/2} − ${D}) : 2.`,`(${P/2} − ${D}) : 2 = ${w}.`),
+      ST(`Chiều dài là bao nhiêu mét?`,L,`Chiều dài = chiều rộng + ${D}.`,`${w} + ${D} = ${L}.`),
+      ST(`Diện tích là bao nhiêu m²?`,S,`Diện tích = dài × rộng.`,`${L} × ${w} = ${S} (m²).`)],
+    traps:[
+      TR({s:fr((P+D)*(P-D),4)},'hhPerim',`Em đã coi chu vi ${P} m là tổng chiều dài và chiều rộng. Tổng đó là NỬA chu vi: ${P/2} m.`),
+      TR({s:P/2},'hhHalfOnly',`${P/2} m là nửa chu vi, chưa phải diện tích. Còn phải tìm chiều dài, chiều rộng rồi nhân với nhau.`)]});
+};
+GEN.hh3=()=>{
+  const dS=2*rnd(4,12),Y=2*rnd(1,6),dB=dS+Y,X=dB+dS,S=dB*dS/2;
+  return finalize({topic:'hh',level:3,
+    text:`Hình thoi có tổng độ dài hai đường chéo là ${X} dm, đường chéo thứ nhất dài hơn đường chéo thứ hai ${Y} dm. Tính diện tích hình thoi.`,
+    diagram:BARS([{label:'Đường chéo 1',parts:[{w:dS,t:'?',k:'q'},{w:Y,t:`hơn ${Y}`,k:'diff'}]},{label:'Đường chéo 2',parts:[{w:dS,t:'?',k:'q'}]}],`Tổng hai đường chéo: ${X} dm`),
+    fields:[I('s','Diện tích','dm²',S)],
+    hints:[`Hai đường chéo có tổng ${X} và hiệu ${Y}: tìm từng đường chéo bằng cách giải bài tổng – hiệu, rồi mới tính diện tích.`,`Đường chéo bé = (${X} − ${Y}) : 2 = ${dS}. Đường chéo lớn = ${dS} + ${Y} = ${dB}. Diện tích = ${dB} × ${dS} : 2.`],
+    steps:[
+      ST(`Đường chéo thứ hai (bé hơn) dài bao nhiêu dm?`,dS,`Số bé = (tổng − hiệu) : 2.`,`(${X} − ${Y}) : 2 = ${dS}.`),
+      ST(`Đường chéo thứ nhất dài bao nhiêu dm?`,dB,`Cộng thêm phần hơn ${Y}.`,`${dS} + ${Y} = ${dB}.`),
+      ST(`Tích hai đường chéo ${dB} × ${dS} bằng bao nhiêu?`,dB*dS,`Nhân hai số.`,`${dB} × ${dS} = ${dB*dS}.`),
+      ST(`Diện tích hình thoi là bao nhiêu dm²?`,S,`Chia tích cho 2.`,`${dB*dS} : 2 = ${S} (dm²).`)],
+    traps:[
+      TR({s:dB*dS},'hhNoHalf',`${dB} × ${dS} = ${dB*dS} là tích hai đường chéo. Diện tích hình thoi còn phải chia 2: ${S}.`),
+      TR({s:fr(X*Y,2)},'swap',`Em đã nhân tổng với hiệu. Phải tìm từng đường chéo trước (${dB} và ${dS}) rồi mới tính diện tích.`)]});
+};
+
+/* ================= TOÁN ĐỐ ================= */
+GEN.dv1=()=>{
+  for(;;){
+    const p1=pick([15,18,20,22,25]),q1=rnd(2,5),p2=pick([90,100,110,120,130]),q2=rnd(1,3),p3=pick([8,10,12,15]),q3=rnd(2,4);
+    const c1=p1*q1,c2=p2*q2,c3=p3*q3,tot=c1+c2+c3,M=Math.ceil((tot+1)/50)*50,ch=M-tot;
+    if(ch<=0||ch>=60)continue;
+    return finalize({topic:'dv',level:1,
+      text:`Mẹ mua ${q1} kg gạo, mỗi ki-lô-gam giá ${p1} nghìn đồng; ${q2} kg thịt, mỗi ki-lô-gam giá ${p2} nghìn đồng; và ${q3} kg rau, mỗi ki-lô-gam giá ${p3} nghìn đồng. Mẹ đưa cô bán hàng ${M} nghìn đồng. Hỏi cô bán hàng phải trả lại mẹ bao nhiêu nghìn đồng?`,
+      fields:[I('ch','Trả lại','nghìn đồng',ch)],
+      hints:[`Đề có ba món hàng và một số tiền đưa. Tính tiền từng món, cộng lại, rồi so với số tiền mẹ đưa.`,`Tiền gạo ${q1} × ${p1} = ${c1}; thịt ${q2} × ${p2} = ${c2}; rau ${q3} × ${p3} = ${c3}. Tổng tiền rồi lấy ${M} trừ đi.`],
+      steps:[
+        ST(`Tiền gạo là bao nhiêu nghìn đồng?`,c1,`Số ki-lô-gam × giá một ki-lô-gam.`,`${q1} × ${p1} = ${c1}.`),
+        ST(`Tiền thịt là bao nhiêu nghìn đồng?`,c2,`Số ki-lô-gam × giá một ki-lô-gam.`,`${q2} × ${p2} = ${c2}.`),
+        ST(`Tiền rau là bao nhiêu nghìn đồng?`,c3,`Số ki-lô-gam × giá một ki-lô-gam.`,`${q3} × ${p3} = ${c3}.`),
+        ST(`Mẹ phải trả tất cả bao nhiêu nghìn đồng?`,tot,`Cộng tiền ba món.`,`${c1} + ${c2} + ${c3} = ${tot}.`),
+        ST(`Cô bán hàng trả lại mẹ bao nhiêu nghìn đồng?`,ch,`Lấy số tiền đưa trừ tổng tiền hàng.`,`${M} − ${tot} = ${ch}.`)],
+      traps:[
+        TR({ch:tot},'dvStop',`${tot} nghìn đồng là tổng tiền hàng. Câu hỏi là tiền trả lại: ${M} − ${tot} = ${ch}.`),
+        TR({ch:M-p1-p2-p3},'dvQty',`Em lấy giá một ki-lô-gam mà chưa nhân với số ki-lô-gam đã mua.`),
+        TR({ch:M-c1-c2},'dvMiss',`Em mới trừ tiền gạo và thịt, còn bỏ sót tiền rau (${c3} nghìn đồng).`)]});
+  }
+};
+GEN.dv2=()=>{
+  for(;;){
+    const b=pick([3,4,5,6,7]),a=rnd(2,b-1);if(gcd(a,b)!==1||a>=b)continue;
+    const k=rnd(8,30),T=(a+b)*k,big=b*k,small=a*k;
+    const st=`Một cửa hàng hoa có ${T} bông hoa gồm hoa cúc và hoa hồng. Số hoa hồng bằng ${fracHTML(a,b)} số hoa cúc.`;
+    const part=T/(b-a);
+    const traps=[TR({big:fr(b*T,b-a),small:fr(a*T,b-a)},'ratioSumDiff',`Tổng ${T} phải chia cho TỔNG số phần (${a} + ${b} = ${a+b}), không phải hiệu số phần (${b} − ${a} = ${b-a}).`),
+      TR({big:k},'ratioOnePart',`${k} mới là giá trị của MỘT phần. Hoa cúc có ${b} phần, hoa hồng có ${a} phần.`)];
+    return finalize({topic:'dv',level:2,text:`${st} Hỏi cửa hàng có bao nhiêu bông mỗi loại?`,mcText:`${st} Hỏi cửa hàng có bao nhiêu bông hoa cúc?`,mcField:'big',
+      diagram:BARS([{label:'Hoa cúc',parts:Array.from({length:b},()=>({w:1,t:'',k:'q'}))},{label:'Hoa hồng',parts:Array.from({length:a},()=>({w:1,t:'',k:'known'}))}],`Tổng: ${T} bông`,'Sơ đồ tổng – tỉ'),
+      fields:[I('big','Hoa cúc','bông',big),I('small','Hoa hồng','bông',small)],
+      hints:[`Đây là bài tổng – tỉ. Vẽ sơ đồ: hoa cúc ${b} phần, hoa hồng ${a} phần, mỗi phần bằng nhau.`,`Tổng số phần là ${a} + ${b} = ${a+b}. Mỗi phần bằng ${T} : ${a+b}.`],
+      steps:[
+        ST(`Tổng số phần bằng nhau là bao nhiêu?`,a+b,`Cộng số phần của hai loại hoa.`,`${a} + ${b} = ${a+b} (phần).`),
+        ST(`Giá trị của một phần là bao nhiêu bông?`,k,`Lấy tổng chia cho tổng số phần.`,`${T} : ${a+b} = ${k}.`),
+        ST(`Số hoa cúc (${b} phần) là bao nhiêu?`,big,`Nhân giá trị một phần với ${b}.`,`${k} × ${b} = ${big}.`),
+        ST(`Số hoa hồng (${a} phần) là bao nhiêu?`,small,`Nhân giá trị một phần với ${a}.`,`${k} × ${a} = ${small}.`)],
+      traps});
+  }
+};
+GEN.dv3=()=>{
+  for(;;){
+    const b=pick([3,4,5,6,7]),a=rnd(1,b-1);if(gcd(a,b)!==1)continue;
+    const k=rnd(5,15),D=(b-a)*k,lan=a*k,mai=b*k,T=lan+mai;
+    return finalize({topic:'dv',level:3,
+      text:`Lan có số kẹo bằng ${fracHTML(a,b)} số kẹo của Mai. Mai hơn Lan ${D} cái kẹo. Hỏi cả hai bạn có tất cả bao nhiêu cái kẹo?`,
+      diagram:BARS([{label:'Mai',parts:[...Array.from({length:a},()=>({w:1,t:'',k:'q'})),...Array.from({length:b-a},()=>({w:1,t:'',k:'diff'}))]},{label:'Lan',parts:Array.from({length:a},()=>({w:1,t:'',k:'q'}))}],`Mai hơn Lan ${D} cái (phần màu đậm)`,'Sơ đồ hiệu – tỉ'),
+      fields:[I('t','Cả hai bạn','cái kẹo',T)],
+      hints:[`Đây là bài hiệu – tỉ. Vẽ sơ đồ: Lan ${a} phần, Mai ${b} phần. Phần hơn của Mai chính là ${D} cái.`,`Hiệu số phần là ${b} − ${a} = ${b-a}, ứng với ${D} cái. Tìm một phần, rồi tính số kẹo mỗi bạn và cộng lại.`],
+      steps:[
+        ST(`Hiệu số phần bằng nhau là bao nhiêu?`,b-a,`Lấy số phần của Mai trừ số phần của Lan.`,`${b} − ${a} = ${b-a} (phần).`),
+        ST(`Giá trị của một phần là bao nhiêu cái kẹo?`,k,`Lấy ${D} chia cho hiệu số phần.`,`${D} : ${b-a} = ${k}.`),
+        ST(`Lan có bao nhiêu cái kẹo?`,lan,`Nhân một phần với ${a}.`,`${k} × ${a} = ${lan}.`),
+        ST(`Mai có bao nhiêu cái kẹo?`,mai,`Nhân một phần với ${b}.`,`${k} × ${b} = ${mai}.`),
+        ST(`Cả hai bạn có bao nhiêu cái kẹo?`,T,`Cộng số kẹo của hai bạn.`,`${lan} + ${mai} = ${T}.`)],
+      traps:[
+        TR({t:mai},'dvAskTarget',`${mai} là số kẹo của Mai. Đề hỏi cả hai bạn: ${lan} + ${mai} = ${T}.`),
+        TR({t:lan},'dvAskTarget',`${lan} là số kẹo của Lan. Đề hỏi cả hai bạn: ${lan} + ${mai} = ${T}.`),
+        TR({t:D},'dvStop',`${D} là hiệu số kẹo, đề cho sẵn. Em cần tìm số kẹo từng bạn rồi cộng lại.`)]});
+  }
+};
+
+/* ================= CHẤM BÀI ================= */
+function evaluate(p,ans){
+  const per={};let all=true;
+  for(const f of p.fields){per[f.id]=feq(ans[f.id].val,f.ans);if(!per[f.id])all=false}
+  if(all){
+    const bad=p.fields.find(f=>f.kind==='frac'&&ans[f.id].raw&&(ans[f.id].raw.n!==f.ans.n||ans[f.id].raw.d!==f.ans.d));
+    if(bad){
+      const g=gcd(ans[bad.id].raw.n,ans[bad.id].raw.d);
+      for(const f of p.fields)if(f.kind==='frac')per[f.id]=false;
+      return{state:'almost',per,tag:'unreduced',msg:`Giá trị đúng rồi. Nhưng đề yêu cầu phân số tối giản: em còn rút gọn được bằng cách chia cả tử và mẫu cho ${g}.`};
+    }
+    return{state:'ok',per};
+  }
+  const t=p.traps.find(t=>Object.entries(t.vals).every(([id,v])=>feq(ans[id].val,v)));
+  if(t)return{state:'wrong',per,tag:t.tag,msg:t.msg};
+  if(p.fields.length===2){
+    const[a,b]=p.fields;
+    if(feq(ans[a.id].val,b.ans)&&feq(ans[b.id].val,a.ans))
+      return{state:'wrong',per,tag:'swap',msg:`Hai kết quả đang bị đặt ngược chỗ. Em xem lại: số nào lớn hơn?`};
+  }
+  const wrong=p.fields.filter(f=>!per[f.id]),right=p.fields.filter(f=>per[f.id]);
+  const near=wrong.every(f=>{const v=ans[f.id].val;return f.kind==='int'&&v.d===1&&Math.abs(v.n-f.ans.n)<=2});
+  if(near)return{state:'wrong',per,tag:'arith',msg:`Cách làm có vẻ đúng nhưng kết quả lệch ít. Em tính lại từng phép cộng, trừ, nhân, chia.`};
+  const pre=right.length?`${right.map(f=>f.label).join(', ')} đã đúng. `:'';
+  return{state:'wrong',per,tag:'other',msg:`${pre}Máy chưa nhận ra kiểu sai cụ thể. Em bấm "Làm từng bước" để xem bước nào bị lệch.`};
+}
+
+/* ================= TRẮC NGHIỆM ================= */
+function mcFieldOf(p){return p.fields.find(x=>x.id===p.mcField)||p.fields[0]}
+function buildOptions(p){
+  if(p.mode==='choice')return p.choices.map(o=>({html:o.html,ok:!!o.ok,tag:o.ok?'ok':o.tag,msg:o.msg}));
+  const f=mcFieldOf(p),m=new Map();
+  const add=(v,tag,msg)=>{if(!v||v.n<=0)return;if(f.kind==='int'&&v.d!==1)return;const k=v.n+'/'+v.d;if(!m.has(k))m.set(k,{val:v,tag,msg})};
+  m.set(f.ans.n+'/'+f.ans.d,{val:f.ans,tag:'ok'});
+  for(const t of p.traps)if(t.vals[f.id])add(t.vals[f.id],t.tag,t.msg);
+  for(const g of p.fields)if(g.id!==f.id&&g.kind===f.kind)add(g.ans,'swap',`Đây là đáp án của "${g.label}". Câu này hỏi "${f.label}".`);
+  let guard=0;
+  while(m.size<4&&guard++<200){
+    const near=f.kind==='int'?pick([-2,-1,1,2,3,-3,10,-10]):pick([-3,-2,-1,1,2,3]);
+    const v=f.kind==='int'?fr(f.ans.n+near,1):pick([fr(f.ans.n+near,f.ans.d),fr(f.ans.n,Math.max(2,f.ans.d+near)),fr(f.ans.n+near,f.ans.d+near<2?f.ans.d+3:f.ans.d+near),fr(f.ans.d,f.ans.n)]);
+    const small=Math.abs(near)<=3;
+    add(v,small?'arith':'other',small?'Gần đúng nhưng lệch ít. Em tính lại từng phép tính.':'Chưa đúng. Em thử làm từng bước để tìm chỗ lệch.');
+  }
+  const all=[...m.values()],correct=all[0],rest=all.slice(1,4);
+  return shuffle([correct,...rest]).map(o=>({...o,ok:o.tag==='ok',html:valHTML(o.val,f.kind)}));
+}
+
+/* ================= ĐIỂM THƯỞNG ================= */
+function rewardFor(level,kind){
+  if(kind==='clean')return{xp:10+(level-1)*3,dia:1};
+  if(kind==='retry')return{xp:5,dia:0};
+  if(kind==='steps')return{xp:2,dia:0};
+  return{xp:0,dia:0};
+}
+
+(()=>{
+const app=document.getElementById('app');
+const ICON={
+  star:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  diamond:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11L22 9 12 21 2 9z" fill="#5fc8e8"/><path d="M2 9h20M9 3L7 9l5 12M15 3l2 6-5 12" stroke="#2a8fb0" stroke-width="1.2" fill="none"/></svg>',
+  flame:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 .5-5 1-8z" fill="#ff9248"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+  bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 13h18M12 8c-2-4-6-4-6-1s4 1 6 1zm0 0c2-4 6-4 6-1s-4 1-6 1z"/></svg>'
+};
+const stars=(n,cls='')=>`<span class="${cls||'stars'}">${[0,1,2].map(i=>ICON.star.replace('<svg','<svg class="'+(i<n?'':'off')+'"')).join('')}</span>`;
+
+/* ---------- avatar ---------- */
+const AV_COLORS=['#f6d06f','#6bbfb5','#e8736f','#9b8cf0','#7cc47a','#f29f67','#6fa8dc','#e58fb3'];
+const AV_FACES=['Mèo','Gấu','Thỏ','Cú','Robot','Cáo'];
+function avatar(av,size=44){
+  const bg=AV_COLORS[(av&&av.c||0)%8],f=(av&&av.f||0)%6,ink='#1d3557',cream='#fff8ea';
+  const eyes=`<circle cx="25" cy="35" r="3.2" fill="${ink}"/><circle cx="39" cy="35" r="3.2" fill="${ink}"/>`;
+  let s='';
+  if(f===0)s=`<polygon points="14,26 18,6 30,18" fill="${cream}"/><polygon points="50,26 46,6 34,18" fill="${cream}"/><circle cx="32" cy="36" r="19" fill="${cream}"/>${eyes}<polygon points="29,41 35,41 32,45" fill="#e8736f"/><path d="M12 38h8M12 43l8-2M52 38h-8M52 43l-8-2" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>`;
+  if(f===1)s=`<circle cx="17" cy="19" r="8" fill="${cream}"/><circle cx="47" cy="19" r="8" fill="${cream}"/><circle cx="32" cy="36" r="20" fill="${cream}"/>${eyes}<ellipse cx="32" cy="43" rx="8" ry="6" fill="#f0dcb8"/><circle cx="32" cy="41" r="2.6" fill="${ink}"/>`;
+  if(f===2)s=`<ellipse cx="24" cy="14" rx="5.5" ry="13" fill="${cream}"/><ellipse cx="40" cy="14" rx="5.5" ry="13" fill="${cream}"/><circle cx="32" cy="38" r="18" fill="${cream}"/>${eyes.replace(/cy="35"/g,'cy="37"')}<path d="M29 44q3 3 6 0" stroke="${ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  if(f===3)s=`<polygon points="16,24 14,8 28,16" fill="${cream}"/><polygon points="48,24 50,8 36,16" fill="${cream}"/><circle cx="32" cy="36" r="20" fill="${cream}"/><circle cx="24" cy="34" r="7" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="40" cy="34" r="7" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="24" cy="34" r="3" fill="${ink}"/><circle cx="40" cy="34" r="3" fill="${ink}"/><polygon points="29,42 35,42 32,48" fill="#f29f67"/>`;
+  if(f===4)s=`<line x1="32" y1="8" x2="32" y2="18" stroke="${cream}" stroke-width="3"/><circle cx="32" cy="8" r="4" fill="#e8736f"/><rect x="14" y="18" width="36" height="32" rx="8" fill="${cream}"/><rect x="21" y="29" width="7" height="7" rx="1.5" fill="${ink}"/><rect x="36" y="29" width="7" height="7" rx="1.5" fill="${ink}"/><path d="M23 44h18" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`;
+  if(f===5)s=`<polygon points="12,28 16,4 32,20" fill="#f29f67"/><polygon points="52,28 48,4 32,20" fill="#f29f67"/><circle cx="32" cy="36" r="20" fill="#f29f67"/><path d="M12 38q20 6 40 0 -4 18 -20 18T12 38z" fill="${cream}"/>${eyes}<circle cx="32" cy="43" r="3" fill="${ink}"/>`;
+  return `<svg class="av" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="Ảnh đại diện"><circle cx="32" cy="32" r="32" fill="${bg}"/>${s}</svg>`;
+}
+
+/* ---------- ngày, tuần ---------- */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayNum=s=>Math.floor(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5);
+function weekKey(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);const y=t.getUTCFullYear(),w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y+'-W'+String(w).padStart(2,'0')}
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const genCode=()=>{const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let r='';for(let i=0;i<6;i++)r+=c[rnd(0,c.length-1)];return r};
+
+/* ---------- trạng thái ---------- */
+const KEY='toan4-v2';
+const defState=()=>({v:2,upd:0,nick:'',av:{c:1,f:0},code:genCode(),xp:0,wxp:0,wk:weekKey(),diamonds:5,streak:0,best:0,lastDay:'',freeze:0,boostMult:1,boostLeft:0,daily:'',stats:{},tags:{},totalQ:0,ok1:0,typed:false,friends:[],giftsSent:{}});
+let state=defState();
+try{const r=localStorage.getItem(KEY);if(r)state=Object.assign(defState(),JSON.parse(r))}catch(e){}
+function ensureWeek(){const w=weekKey();if(state.wk!==w){state.wk=w;state.wxp=0}}
+ensureWeek();
+function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function save(){state.upd=Date.now();persistLocal();schedulePush()}
+const lvlOf=()=>1+Math.floor(state.xp/200);
+
+/* ---------- mạng xã hội (db) ---------- */
+let db=null,uid=null,social='off',lbData=[],giftData=[],pushT=null,pushing=false;
+function schedulePush(){if(!db)return;clearTimeout(pushT);pushT=setTimeout(doPush,1500)}
+async function doPush(){
+  if(pushing){schedulePush();return}
+  pushing=true;
+  try{await db.doc('data/users/'+uid+'/state').set(JSON.parse(JSON.stringify(state)))}catch(e){}
+  pushing=false;
+}
+async function publishProfile(){
+  if(!db||!state.nick)return;
+  try{await db.doc('profiles/'+uid).set({nick:state.nick,av:state.av,code:state.code,wk:state.wk,wxp:state.wxp,xp:state.xp,streak:state.streak,upd:Date.now()})}
+  catch(e){social='ro'}
+}
+function softRender(){const a=document.activeElement;if(a&&a.tagName==='INPUT')return;render()}
+async function initSocial(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    social='loading';
+    const[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    const id=u?await u.id():null;
+    if(!d||!id){social='off';softRender();return}
+    db=d;uid=id;social='on';
+    const snap=await db.doc('data/users/'+uid+'/state').get();
+    if(snap.exists){
+      const r=JSON.parse(JSON.stringify(snap.data()));
+      if((r.upd||0)>(state.upd||0)){state=Object.assign(defState(),r);ensureWeek();persistLocal()}else schedulePush();
+    }else schedulePush();
+    if(state.nick)publishProfile();
+    db.collection('profiles').limit(300).onSnapshot(s=>{lbData=s.docs.map(x=>Object.assign({id:x.id},x.data()));if(view==='rank'||view==='friends')softRender()},()=>{});
+    db.collection('gifts').where('to','==',uid).onSnapshot(s=>{giftData=s.docs.map(x=>Object.assign({id:x.id},x.data()));if(view==='friends'||view==='map')softRender()},()=>{});
+    softRender();
+  }catch(e){social='off'}
+}
+const unclaimed=()=>giftData.filter(g=>!g.claimed);
+function lbList(mode){
+  const wk=weekKey();
+  let list=lbData.filter(x=>x.id!==uid);
+  list.push({id:uid,nick:state.nick,av:state.av,code:state.code,wk:state.wk,wxp:state.wxp,xp:state.xp,streak:state.streak});
+  if(mode==='friends')list=list.filter(x=>x.id===uid||state.friends.includes(x.id));
+  return list.map(x=>Object.assign({},x,{w:x.wk===wk?(Number(x.wxp)||0):0})).sort((a,b)=>b.w-a.w||(b.xp||0)-(a.xp||0)).slice(0,30);
+}
+
+/* ---------- điều hướng ---------- */
+let view='map',S=null,Q=null,timer=null,lbMode='all',draft=null,resetArm=false;
+const ROUTES={'ban-do':'map','xep-hang':'rank','ban-be':'friends','cua-hang':'shop','ho-so':'profile'};
+const TABS=[['ban-do','Bản đồ','map'],['xep-hang','Xếp hạng','rank'],['ban-be','Bạn bè','friends'],['cua-hang','Cửa hàng','shop'],['ho-so','Hồ sơ','profile']];
+function route(){
+  if(view==='quiz'&&S&&!S.done)return;
+  S=null;Q=null;
+  view=!state.nick?'onboard':(ROUTES[location.hash.slice(1)]||'map');
+  render();
+}
+window.addEventListener('hashchange',route);
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+const chip=(ic,t,cls='')=>`<span class="chip ${cls}">${ic}${t}</span>`;
+
+function hud(){
+  return `<div class="hud"><button class="avbtn" data-go="ho-so" aria-label="Mở hồ sơ">${avatar(state.av,52)}</button>
+    <div class="who"><b>${esc(state.nick)}</b><small>Cấp ${lvlOf()} · ${state.xp} XP</small></div>
+    <div class="chips">${chip(ICON.flame,state.streak)}${chip(ICON.diamond,state.diamonds)}${state.boostLeft>0?chip(ICON.bolt,'x'+state.boostMult+' · '+state.boostLeft+' câu','boost'):''}</div></div>`;
+}
+function tabs(active){
+  const n=unclaimed().length;
+  return `<nav class="tabs" aria-label="Màn hình">${TABS.map(([h,l,v])=>`<a href="#${h}" ${v===active?'aria-current="page"':''}>${l}${v==='friends'&&n?' ('+n+')':''}</a>`).join('')}</nav>`;
+}
+const shell=(active,inner)=>hud()+tabs(active)+inner;
+
+function render(){
+  if(view==='onboard')app.innerHTML=onboardView();
+  else if(view==='quiz')return;
+  else if(view==='result')app.innerHTML=resultView();
+  else if(view==='rank')app.innerHTML=shell('rank',rankView());
+  else if(view==='friends')app.innerHTML=shell('friends',friendsView());
+  else if(view==='shop')app.innerHTML=shell('shop',shopView());
+  else if(view==='profile')app.innerHTML=shell('profile',profileView());
+  else app.innerHTML=shell('map',mapView());
+}
+
+/* ---------- onboarding ---------- */
+function onboardView(){
+  if(!draft)draft={nick:pick(['Gấu','Mèo','Cáo','Thỏ','Cú'])+' '+rnd(10,99),av:{c:rnd(0,7),f:rnd(0,5)}};
+  return `<div class="card center" style="max-width:560px;margin:24px auto;display:grid;gap:14px;justify-items:center">
+    <h1 style="font-size:28px;font-weight:900">Chào mừng em đến Đảo Toán</h1>
+    <p class="sub">Chọn tên hiển thị và ảnh đại diện. Em đừng dùng tên thật hay số điện thoại.</p>
+    ${avatar(draft.av,96)}
+    ${avPickers(draft.av)}
+    <form data-form="onboard" class="inline-form"><label for="nick-in" class="sub">Tên hiển thị</label><input class="txt" id="nick-in" maxlength="16" value="${esc(draft.nick)}" autocomplete="off"><button class="btn" type="submit">Bắt đầu</button></form></div>`;
+}
+function avPickers(av){
+  return `<div class="avpick" role="group" aria-label="Chọn nhân vật">${AV_FACES.map((n,i)=>`<button type="button" data-act="avf" data-v="${i}" aria-pressed="${av.f===i}" aria-label="${n}">${avatar({c:av.c,f:i},48)}</button>`).join('')}</div>
+    <div class="avpick" role="group" aria-label="Chọn màu nền">${AV_COLORS.map((c,i)=>`<button type="button" data-act="avc" data-v="${i}" aria-pressed="${av.c===i}" aria-label="Màu ${i+1}"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="${c}"/></svg></button>`).join('')}</div>`;
+}
+
+/* ---------- bản đồ ---------- */
+function islandArt(h){return `<svg viewBox="0 0 150 86" aria-hidden="true"><ellipse cx="85" cy="80" rx="64" ry="9" fill="rgba(255,255,255,.5)"/><path d="M30 80c8-30 30-46 55-46s47 16 55 46z" fill="rgba(0,0,0,.16)"/><path d="M52 80c6-18 18-28 33-28s29 10 33 28z" fill="rgba(255,255,255,.35)"/><path d="M96 56V28" stroke="rgba(0,0,0,.3)" stroke-width="3"/><path d="M96 28c-10-2-16 2-20 8 8-2 14-2 20-8zm0 0c10-2 16 2 20 8-8-2-14-2-20-8z" fill="rgba(0,0,0,.28)"/></svg>`}
+function topicStats(id){let n=0,ok=0;for(let l=1;l<=3;l++){const s=state.stats[id+l];if(s){n+=s.n;ok+=s.ok}}return{n,ok}}
+function mapView(){
+  const dailyReady=state.daily!==today();
+  const reviewable=Object.entries(state.tags).filter(([k])=>TAGS[k]&&TAGS[k].topic).length;
+  return `<div class="card" style="display:grid;gap:10px">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <div><h2>Chọn một đảo để bắt đầu</h2><p class="sub">Mỗi bài học có 10 câu: 4 khởi động, 3 tăng tốc, 3 thử thách.</p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          ${dailyReady?`<button class="btn sun sm" data-act="daily">${ICON.gift.replace('<svg','<svg width="20" height="20" style="display:inline;vertical-align:-4px"')} Nhận quà hằng ngày</button>`:''}
+          ${reviewable?`<button class="btn ghost sm" data-act="review">Ôn lỗi hay sai</button>`:''}
+        </div></div>
+      <label class="check"><input type="checkbox" data-act="typed" ${state.typed?'checked':''}> Gõ đáp án thay vì chọn A–D (khó hơn, không đoán được)</label>
+    </div>
+    <div class="islands">${TOPICS.map(t=>{const s=topicStats(t.id),acc=s.n?s.ok/s.n:0,st=s.n>=10?(acc>=.9?3:acc>=.7?2:acc>=.5?1:0):0;
+      return `<article class="island"><div class="top" style="background:${t.hue}">${islandArt(t.hue)}<h3>Đảo ${esc(t.name)}</h3></div>
+        <div class="body"><p class="sub">${esc(t.sub)}</p>${stars(st)}<p class="meta-line">${s.n?`${s.n} câu · ${Math.round(acc*100)}% đúng ngay lần đầu`:'Chưa làm câu nào'}</p>
+        <button class="btn" data-act="start" data-t="${t.id}">Vào đảo</button></div></article>`}).join('')}</div>`;
+}
+
+/* ---------- bài học ---------- */
+function startLesson(plan,title){
+  S={plan,i:0,title,correct:0,xp:0,dia:0,t0:Date.now(),mist:{},done:false,chest:0,stars:0};
+  view='quiz';nextQ();
+  clearInterval(timer);
+  timer=setInterval(()=>{const el=document.getElementById('timer');if(el&&S)el.textContent=fmt(Date.now()-S.t0)},1000);
+}
+function nextQ(){
+  const[topic,level]=S.plan[S.i];
+  const P=GEN[topic+level]();
+  Q={P,topic,level,mode:P.mode==='choice'?'choice':(level<3&&!state.typed?'mc':'typed'),attempts:0,hints:0,steps:false,solved:false,kind:null,wrong:new Set(),stepIdx:0,stepTries:0,opts:null};
+  if(Q.mode!=='typed')Q.opts=buildOptions(P);
+  renderQuiz();
+  window.scrollTo(0,0);
+}
+const tName=id=>TOPICS.find(t=>t.id===id).name;
+function diagramHTML(){
+  const P=Q.P;if(!P.diagram)return '';
+  const gated=P.dgHint||Q.level===3;
+  return(!gated||Q.hints>=1)?barsHTML(P.diagram):'';
+}
+function fieldsHTML(){
+  return Q.P.fields.map(f=>`<div class="field" id="row-${f.id}"><label for="f-${f.id}${f.kind==='frac'?'-n':''}">${f.label}</label>${f.kind==='frac'
+    ?`<span class="fin"><input id="f-${f.id}-n" data-num inputmode="numeric" aria-label="Tử số" maxlength="4"><input id="f-${f.id}-d" data-num inputmode="numeric" aria-label="Mẫu số" maxlength="4"></span>`
+    :`<input class="num" id="f-${f.id}" data-num inputmode="numeric" aria-label="${f.label}" maxlength="5">`}<span class="unit">${f.unit}</span></div>`).join('');
+}
+function answerHTML(){
+  if(Q.mode==='typed')return `<form data-form="answer" autocomplete="off"><div class="fields">${fieldsHTML()}</div><div class="qactions" style="margin-top:14px"><button class="btn" type="submit" id="btn-check">Kiểm tra</button></div></form>`;
+  return `<div class="opts ${Q.mode==='choice'?'one':''}">${Q.opts.map((o,i)=>`<button class="opt" type="button" data-act="opt" data-i="${i}"><span class="let">${'ABCD'[i]}</span><span class="val">${o.html}</span></button>`).join('')}</div>`;
+}
+const hintLabel=()=>['Gợi ý (0/3)','Gợi ý tiếp (1/3)','Xem lời giải (2/3)','Đã xem lời giải'][Q.hints];
+const solutionHTML=()=>`<ol>${Q.P.steps.map(s=>`<li>${s.explain}</li>`).join('')}</ol><p style="margin-top:6px"><b>Đáp số:</b> ${Q.P.answerText}</p>`;
+function renderQuiz(){
+  const P=Q.P,tn=tName(Q.topic),text=Q.mode==='typed'?P.text:(P.mcText||P.text);
+  app.innerHTML=`<div class="qtop"><button class="roundbtn" data-act="quit" aria-label="Thoát bài học">${ICON.close}</button>
+    <div class="qtitle"><b>Đảo ${esc(tn)}</b><span>Câu ${S.i+1}/${S.plan.length} · ${esc(S.title)}</span></div>
+    <span class="chip">${ICON.clock}<span id="timer">${fmt(Date.now()-S.t0)}</span></span><span class="chip">${ICON.star}<span>${S.correct}</span></span></div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${S.plan.length}" aria-valuenow="${S.i}"><i style="width:${S.i/S.plan.length*100}%"></i></div>
+    <div id="quitbar"></div>
+    <section class="qcard">
+      <div class="qmeta"><span class="stage">${STAGES[Q.level-1]}</span><span>${esc(tn)}</span>${state.boostLeft>0?chip(ICON.bolt,'x'+state.boostMult,'boost'):''}</div>
+      <h2 class="qtext">${text}</h2>
+      <div id="diagram">${diagramHTML()}</div>
+      <div id="answer">${answerHTML()}</div>
+      <div class="hintbox" id="hints"></div>
+      <div id="feedback" aria-live="polite"></div>
+      <div class="stepbox" id="stepbox" hidden></div>
+      <div class="qactions" id="qactions"><button class="btn sun" type="button" data-act="hint" id="btn-hint">${hintLabel()}</button><button class="link" type="button" data-act="skip">Bỏ qua câu này</button></div>
+    </section>`;
+}
+const $=id=>document.getElementById(id);
+function recordTag(tag){state.tags[tag]=(state.tags[tag]||0)+1;S.mist[tag]=(S.mist[tag]||0)+1;save()}
+function teacher(tag,msg){
+  const T=TAGS[tag]||TAGS.other;
+  $('feedback').innerHTML=`<div class="teacher"><div class="who">Cô chấm</div><div class="says">${T.label}</div><p class="why">${msg}</p><div class="row"><button class="btn ghost sm" type="button" data-act="steps">Làm từng bước</button></div></div>`;
+}
+function finishQ(kind){
+  Q.solved=true;Q.kind=kind;
+  const r=rewardFor(Q.level,kind);let xp=r.xp,mult=1;
+  if(state.boostLeft>0){mult=state.boostMult;xp*=mult;state.boostLeft--;if(state.boostLeft===0)state.boostMult=1}
+  if(kind!=='skip')S.correct++;
+  state.xp+=xp;state.wxp+=xp;state.diamonds+=r.dia;state.totalQ++;
+  if(kind==='clean')state.ok1++;
+  const k=Q.topic+Q.level,st=state.stats[k]=state.stats[k]||{n:0,ok:0};st.n++;if(kind==='clean')st.ok++;
+  S.xp+=xp;S.dia+=r.dia;
+  save();
+  return{xp,mult,dia:r.dia};
+}
+function nextBtn(){
+  const last=S.i>=S.plan.length-1;
+  $('qactions').innerHTML=`<button class="btn" type="button" data-act="next">${last?'Xem kết quả':'Câu tiếp theo'}</button>`;
+  $('btn-hint')&&0;
+}
+function showGood(kind,g,extra=''){
+  const label={clean:'Đúng ngay lần đầu',retry:'Đúng rồi',steps:'Hoàn thành',skip:'Đã bỏ qua'}[kind];
+  const msg={clean:'Làm tốt. Em thử mức tiếp theo khi thấy dễ.',retry:'Câu này em đã dùng gợi ý hoặc thử nhiều lần nên điểm thưởng ít hơn.',steps:'Em đã đi hết các bước. Lần sau thử tự làm trước khi xem gợi ý nhé.',skip:'Câu này không được tính điểm. Em xem cách giải bên dưới.'}[kind];
+  return `<div class="good">${kind==='skip'?'':`<span class="stamp">${label}</span>`}<p>${msg}</p>
+    <div class="gain">${g.xp?`<span class="pill">${ICON.bolt}+${g.xp} XP${g.mult>1?' (x'+g.mult+')':''}</span>`:''}${g.dia?`<span class="pill">${ICON.diamond}+${g.dia}</span>`:''}</div>${extra}
+    <details ${kind==='skip'?'open':''}><summary>Xem cách giải gọn</summary>${solutionHTML()}</details></div>`;
+}
+function solveNow(){
+  const kind=Q.steps||Q.hints>=3?'steps':(Q.attempts===1&&Q.hints===0?'clean':'retry');
+  const g=finishQ(kind);
+  $('feedback').innerHTML=showGood(kind,g);
+  nextBtn();
+}
+function readOne(kind,base){
+  if(kind==='frac'){
+    const n=$(base+'-n').value.trim(),d=$(base+'-d').value.trim();
+    if(!n||!d||+d===0)return null;
+    return{val:fr(+n,+d),raw:{n:+n,d:+d}};
+  }
+  const v=$(base).value.trim();
+  return v?{val:fr(+v,1)}:null;
+}
+function onOpt(i){
+  if(Q.solved||Q.wrong.has(i)||Q.steps)return;
+  Q.attempts++;
+  const o=Q.opts[i],btn=document.querySelector(`.opt[data-i="${i}"]`);
+  if(o.ok){
+    btn.classList.add('right');
+    document.querySelectorAll('.opt').forEach(b=>{b.disabled=true});
+    solveNow();return;
+  }
+  Q.wrong.add(i);btn.classList.add('wrong');btn.disabled=true;
+  const tag=o.tag==='ok'?'other':o.tag;
+  recordTag(tag);
+  teacher(tag,o.msg||TAGS[tag].tip);
+}
+function onTyped(){
+  if(Q.solved||Q.steps)return;
+  const ans={};
+  for(const f of Q.P.fields){
+    const r=readOne(f.kind,'f-'+f.id);
+    if(!r){$('feedback').innerHTML=`<div class="teacher"><div class="who">Cô nhắc</div><p class="why">Em nhập đủ các ô bằng số rồi bấm Kiểm tra nhé.</p></div>`;return}
+    ans[f.id]=r;
+  }
+  Q.attempts++;
+  const ev=evaluate(Q.P,ans);
+  for(const f of Q.P.fields)$('row-'+f.id).className='field '+(ev.per[f.id]?'right':'bad');
+  if(ev.state==='ok'){
+    document.querySelectorAll('#answer input,#btn-check').forEach(x=>{x.disabled=true});
+    solveNow();return;
+  }
+  recordTag(ev.tag);teacher(ev.tag,ev.msg);
+}
+function onHint(){
+  if(Q.solved||Q.hints>=3||Q.steps)return;
+  Q.hints++;
+  $('hints').innerHTML=Array.from({length:Q.hints},(_,i)=>i<2
+    ?`<div class="hint">${ICON.bulb}<div><b>Gợi ý ${i+1}.</b> ${Q.P.hints[i]}</div></div>`
+    :`<div class="hint">${ICON.bulb}<div><b>Lời giải.</b>${solutionHTML()}</div></div>`).join('');
+  const b=$('btn-hint');b.textContent=hintLabel();b.disabled=Q.hints>=3;
+  if(Q.hints===1&&(Q.P.dgHint||Q.level===3))$('diagram').innerHTML=diagramHTML();
+}
+function onSkip(){
+  if(Q.solved)return;
+  const g=finishQ('skip');
+  $('answer').querySelectorAll('input,button').forEach(x=>{x.disabled=true});
+  $('hints').innerHTML='';
+  $('feedback').innerHTML=showGood('skip',g,`<p><b>Đáp số:</b> ${Q.P.answerText}</p>`);
+  nextBtn();
+}
+/* làm từng bước */
+function startSteps(){
+  Q.steps=true;Q.stepIdx=0;Q.stepTries=0;
+  $('answer').hidden=true;$('hints').hidden=true;$('feedback').hidden=true;$('qactions').hidden=true;$('diagram').innerHTML=Q.P.diagram?barsHTML(Q.P.diagram):'';
+  $('stepbox').hidden=false;renderStep();
+}
+function stepInput(s){
+  return s.kind==='frac'
+    ?`<span class="fin"><input id="s-n" data-num inputmode="numeric" aria-label="Tử số" maxlength="4"><input id="s-d" data-num inputmode="numeric" aria-label="Mẫu số" maxlength="4"></span>`
+    :`<input class="num" id="s-v" data-num inputmode="numeric" aria-label="Đáp án bước này" maxlength="5">`;
+}
+function renderStep(){
+  const done=Q.P.steps.slice(0,Q.stepIdx).map(s=>`<li>${s.q}<br><b>${valHTML(s.ans,s.kind)}</b><em>${s.explain}</em></li>`).join('');
+  const s=Q.P.steps[Q.stepIdx];
+  let h=`<h2 style="font-size:20px;font-weight:900">Làm từng bước</h2>${done?`<ol class="steps">${done}</ol>`:''}`;
+  if(s){
+    h+=`<div class="stepnow"><p><b>Bước ${Q.stepIdx+1}/${Q.P.steps.length}.</b> ${s.q}</p><form data-form="step" autocomplete="off">${stepInput(s)}<button class="btn" type="submit">Kiểm tra bước</button></form><div class="stepfb" id="step-fb" aria-live="polite"></div></div>`;
+    $('stepbox').innerHTML=h;
+    if(Q.stepIdx>0){const i=$('stepbox').querySelector('input');if(i)i.focus()}
+  }else{
+    if(!Q.solved){const g=finishQ('steps');h+=showGood('steps',g)}
+    $('stepbox').innerHTML=h;
+    const last=S.i>=S.plan.length-1;
+    $('stepbox').insertAdjacentHTML('beforeend',`<div><button class="btn" type="button" data-act="next">${last?'Xem kết quả':'Câu tiếp theo'}</button></div>`);
+  }
+}
+function onStep(){
+  const s=Q.P.steps[Q.stepIdx],r=readOne(s.kind,s.kind==='frac'?'s':'s-v'),fb=$('step-fb');
+  if(!r){fb.textContent='Em nhập đáp án của bước này nhé.';return}
+  if(feq(r.val,s.ans)){Q.stepIdx++;Q.stepTries=0;renderStep();return}
+  Q.stepTries++;
+  if(Q.stepTries<2){fb.textContent='Chưa đúng. Gợi ý: '+s.hint;return}
+  fb.innerHTML=`Đáp án bước này là ${valHTML(s.ans,s.kind)}. ${s.explain}<br><button class="btn ghost sm" type="button" data-act="stepgo" style="margin-top:8px">Sang bước tiếp</button>`;
+}
+function onNext(){
+  if(S.i>=S.plan.length-1){endLesson();return}
+  S.i++;nextQ();
+}
+function touchStreak(){
+  const t=today();if(state.lastDay===t)return;
+  let bonus=0;
+  if(state.lastDay){
+    const gap=dayNum(t)-dayNum(state.lastDay);
+    if(gap===1)state.streak++;
+    else if(gap===2&&state.freeze>0){state.freeze--;state.streak++}
+    else state.streak=1;
+  }else state.streak=1;
+  state.lastDay=t;state.best=Math.max(state.best,state.streak);
+  if(state.streak%7===0){bonus=10;state.diamonds+=bonus}
+  S.streakBonus=bonus;
+}
+function endLesson(){
+  clearInterval(timer);
+  S.done=true;S.ms=Date.now()-S.t0;
+  S.stars=S.correct>=9?3:S.correct>=7?2:S.correct>=5?1:0;
+  S.chest=S.correct>=8?5:S.correct>=5?2:0;
+  state.diamonds+=S.chest;
+  touchStreak();ensureWeek();save();publishProfile();
+  view='result';render();window.scrollTo(0,0);
+}
+function resultView(){
+  const m=Object.entries(S.mist).sort((a,b)=>b[1]-a[1]);
+  return `<div class="card center" style="display:grid;gap:14px">
+    <h1 style="font-size:28px;font-weight:900">Hoàn thành: ${esc(S.title)}</h1>
+    ${stars(S.stars,'big-stars')}
+    <div class="stat-row"><div class="stat"><b>${S.correct}/${S.plan.length}</b><span>câu hoàn thành</span></div><div class="stat"><b>+${S.xp}</b><span>XP</span></div><div class="stat"><b>+${S.dia+S.chest}</b><span>kim cương</span></div><div class="stat"><b>${fmt(S.ms)}</b><span>thời gian</span></div></div>
+    ${S.chest?`<p class="note">Rương thưởng cuối bài: +${S.chest} kim cương.</p>`:''}
+    ${S.streakBonus?`<p class="note">Chuỗi ${state.streak} ngày liên tiếp: +${S.streakBonus} kim cương.</p>`:`<p class="sub">Chuỗi học hiện tại: ${state.streak} ngày.</p>`}
+    ${m.length?`<div style="text-align:left"><h2>Em hay sai ở</h2><ul class="mistakes" style="margin-top:8px">${m.slice(0,3).map(([k,c])=>`<li><div class="mrow"><span>${TAGS[k].label}</span><span>${c} lần</span></div><p class="tip">${TAGS[k].tip}</p></li>`).join('')}</ul></div>`:''}
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="again">Chơi lại</button><button class="btn ghost" data-act="home">Về bản đồ</button></div></div>`;
+}
+function leaveLesson(){
+  clearInterval(timer);S=null;Q=null;view='map';
+  if(location.hash!=='#ban-do')location.hash='ban-do';else render();
+}
+
+/* ---------- xếp hạng, bạn bè ---------- */
+function socialNote(){
+  if(social==='loading')return '<p class="note">Đang kết nối bảng xếp hạng...</p>';
+  if(social==='off')return '<p class="note">Bảng xếp hạng và kết bạn cần mở trang này khi đã đăng nhập claude.ai và được mời với quyền Contributor. Hiện em đang học một mình, điểm vẫn lưu trên máy này.</p>';
+  if(social==='ro')return '<p class="note">Tài khoản của em chỉ được xem. Cần quyền Contributor để tên em xuất hiện trên bảng xếp hạng.</p>';
+  return '';
+}
+function rankView(){
+  const list=lbList(lbMode);
+  return `<div class="card" style="display:grid;gap:12px"><div><h2>Bảng xếp hạng tuần này</h2><p class="sub">Tính theo XP từ thứ Hai. Mỗi tuần bắt đầu lại từ 0.</p></div>
+    <div class="seg" role="group" aria-label="Phạm vi"><button type="button" data-act="lb" data-v="all" aria-pressed="${lbMode==='all'}">Tất cả</button><button type="button" data-act="lb" data-v="friends" aria-pressed="${lbMode==='friends'}">Bạn bè</button></div>
+    ${socialNote()}
+    <ol class="lb">${list.map((x,i)=>`<li class="${x.id===uid||(!uid&&x.nick===state.nick)?'me':''}"><span class="rk">${i+1}</span>${avatar(x.av,44)}<span class="nm"><b>${esc(x.nick||'Bạn nhỏ')}</b><small>Cấp ${1+Math.floor((x.xp||0)/200)} · chuỗi ${x.streak||0} ngày</small></span><span class="xp">${x.w} XP</span></li>`).join('')}</ol>
+    ${list.length<2&&social==='on'?'<p class="sub">Chưa có bạn nào khác. Chia sẻ mã bạn bè ở tab Bạn bè để cùng chơi.</p>':''}</div>`;
+}
+function friendsView(){
+  const mine=state.friends.map(id=>lbData.find(x=>x.id===id)).filter(Boolean),wk=weekKey();
+  const gifts=unclaimed();
+  return `<div class="card" style="display:grid;gap:12px"><div><h2>Mã bạn bè của em</h2><p class="sub">Gửi mã này cho bạn để bạn thêm em.</p></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="code" id="mycode">${esc(state.code)}</span><button class="btn ghost sm" data-act="copycode">Sao chép</button></div>
+      ${socialNote()}
+      <form data-form="addfriend" class="inline-form"><label class="sub" for="fcode">Thêm bạn bằng mã</label><input class="txt" id="fcode" maxlength="6" autocomplete="off" style="width:150px;text-transform:uppercase"><button class="btn sm" type="submit" ${social==='on'?'':'disabled'}>Thêm</button></form></div>
+    ${gifts.length?`<div class="card" style="display:grid;gap:10px"><h2>Quà em nhận được</h2>${gifts.map(g=>{const f=lbData.find(x=>x.id===g.from);return `<div class="item" style="grid-template-columns:1fr auto;align-items:center"><span><b>${esc(f?f.nick:'Một người bạn')}</b> tặng em ${Math.min(3,Number(g.amt)||0)} kim cương</span><button class="btn sun sm" data-act="claim" data-id="${esc(g.id)}">Nhận</button></div>`}).join('')}</div>`:''}
+    <div class="card" style="display:grid;gap:10px"><h2>Bạn bè (${mine.length})</h2>
+      ${mine.length?mine.map(f=>{const sent=state.giftsSent[f.id]===today();return `<div class="item" style="grid-template-columns:44px 1fr auto;align-items:center">${avatar(f.av,44)}<span><b>${esc(f.nick||'Bạn nhỏ')}</b><br><small class="sub">${f.wk===wk?(Number(f.wxp)||0):0} XP tuần này</small></span><button class="btn ghost sm" data-act="gift" data-id="${esc(f.id)}" ${sent||social!=='on'?'disabled':''}>${sent?'Đã tặng hôm nay':'Tặng quà'}</button></div>`}).join(''):'<p class="sub">Chưa có bạn nào. Nhập mã của bạn ở trên để thêm.</p>'}
+      <p class="tip">Quà là 3 kim cương cho bạn nhận, mỗi ngày tặng được một lần cho mỗi bạn. Em không mất kim cương khi tặng.</p></div>`;
+}
+
+/* ---------- cửa hàng ---------- */
+const SHOP=[
+  {id:'x2',name:'Nhân đôi XP',desc:'XP nhân 2 trong 5 câu tiếp theo.',cost:10,ic:'bolt'},
+  {id:'x3',name:'Nhân ba XP',desc:'XP nhân 3 trong 5 câu tiếp theo.',cost:25,ic:'bolt'},
+  {id:'freeze',name:'Bảo vệ chuỗi',desc:'Nếu bỏ lỡ đúng một ngày, chuỗi học không bị mất. Giữ tối đa 2.',cost:15,ic:'flame'}
+];
+function shopView(){
+  return `<div class="card" style="display:grid;gap:12px"><div><h2>Cửa hàng</h2><p class="sub">Kiếm kim cương bằng cách trả lời đúng ngay lần đầu và mở rương cuối bài.</p></div>
+    <div class="chips">${chip(ICON.diamond,state.diamonds+' kim cương')}${state.boostLeft>0?chip(ICON.bolt,'x'+state.boostMult+' còn '+state.boostLeft+' câu','boost'):''}${state.freeze?chip(ICON.flame,'Bảo vệ chuỗi: '+state.freeze):''}</div>
+    <div class="shop">${SHOP.map(i=>{
+      const off=state.diamonds<i.cost||(i.id!=='freeze'&&state.boostLeft>0)||(i.id==='freeze'&&state.freeze>=2);
+      return `<div class="item"><h3>${i.name}</h3><p class="sub">${i.desc}</p><span class="price">${ICON.diamond}${i.cost}</span><button class="btn sun sm" data-act="buy" data-id="${i.id}" ${off?'disabled':''}>Đổi</button></div>`}).join('')}</div>
+    <p class="tip">Chỉ XP được nhân lên. Kim cương và tiến độ học không đổi. Mỗi lần chỉ dùng một thẻ nhân XP.</p></div>`;
+}
+
+/* ---------- hồ sơ ---------- */
+function profileView(){
+  const entries=Object.values(state.stats),n=entries.reduce((s,x)=>s+x.n,0),ok=entries.reduce((s,x)=>s+x.ok,0);
+  const rows=Object.entries(state.tags).filter(([k])=>TAGS[k]).sort((a,b)=>b[1]-a[1]),max=rows.length?rows[0][1]:1;
+  let m=`<span></span>${STAGES.map(l=>`<span class="h">${l}</span>`).join('')}`;
+  for(const t of TOPICS){m+=`<span class="r">${esc(t.name)}</span>`;for(let l=1;l<=3;l++){const s=state.stats[t.id+l];if(!s||!s.n){m+=`<span class="cell">–<small>chưa làm</small></span>`;continue}const p=s.ok/s.n;m+=`<span class="cell ${p>=.8?'high':p>=.5?'mid':'low'}">${s.ok}/${s.n}<small>${Math.round(p*100)}%</small></span>`}}
+  return `<div class="card" style="display:grid;gap:12px"><h2>Hồ sơ của em</h2>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${avatar(state.av,84)}<form data-form="nick" class="inline-form"><label class="sub" for="nick-in">Tên hiển thị</label><input class="txt" id="nick-in" maxlength="16" value="${esc(state.nick)}" autocomplete="off"><button class="btn sm" type="submit">Lưu</button></form></div>
+      ${avPickers(state.av)}
+      <div class="stat-row"><div class="stat"><b>${state.xp}</b><span>tổng XP</span></div><div class="stat"><b>${state.diamonds}</b><span>kim cương</span></div><div class="stat"><b>${state.streak}</b><span>chuỗi hiện tại (cao nhất ${state.best})</span></div><div class="stat"><b>${n?Math.round(100*ok/n):0}%</b><span>đúng ngay lần đầu (${n} câu)</span></div></div></div>
+    <div class="card"><h2>Dạng bài nào đang vững</h2><p class="sub" style="margin-bottom:10px">Tỉ lệ đúng ngay lần đầu, không dùng gợi ý.</p><div class="matrix">${m}</div></div>
+    <div class="card"><h2>Kiểu sai hay gặp</h2><p class="sub" style="margin-bottom:10px">Máy nhận ra kiểu sai từ đáp án em chọn hoặc nhập.</p>
+      ${rows.length?`<ul class="mistakes">${rows.map(([k,c])=>{const T=TAGS[k];return `<li><div class="mrow"><span>${T.label}</span><span>${c} lần</span></div><div class="bar"><i style="width:${Math.round(100*c/max)}%"></i></div><p class="tip">${T.tip}</p>${T.topic?`<button class="btn ghost sm" style="justify-self:start" data-act="drill" data-t="${T.topic}" data-l="${T.level}">Luyện dạng này</button>`:''}</li>`}).join('')}</ul>`:'<p class="sub">Chưa ghi nhận lỗi sai nào.</p>'}</div>
+    <div><button class="link" data-act="reset" style="color:#fff">${resetArm?'Bấm lần nữa để xóa hết tiến độ':'Xóa tiến độ'}</button></div>`;
+}
+
+/* ---------- sự kiện ---------- */
+const ACT={
+  start:el=>startLesson(PLAN.map(l=>[el.dataset.t,l]),'Bài học 10 câu'),
+  drill:el=>{const t=el.dataset.t,l=+el.dataset.l;startLesson(Array.from({length:10},(_,i)=>[t,i<7?l:Math.min(3,l+1)]),'Luyện kiểu sai')},
+  review:()=>{
+    const top=Object.entries(state.tags).filter(([k])=>TAGS[k]&&TAGS[k].topic).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>[TAGS[k].topic,TAGS[k].level]);
+    if(!top.length)return;
+    startLesson(Array.from({length:10},(_,i)=>top[i%top.length]),'Ôn lỗi hay sai');
+  },
+  again:()=>{const first=S.plan[0][0],same=S.plan.every(p=>p[0]===first);const plan=same&&S.plan.length===10?S.plan:S.plan;startLesson(plan,S.title)},
+  home:()=>leaveLesson(),
+  quit:()=>{$('quitbar').innerHTML='<div class="quitbar"><span><b>Thoát bài học?</b> Điểm các câu đã làm vẫn được giữ.</span><span style="display:flex;gap:8px"><button class="btn coral sm" data-act="quityes">Thoát</button><button class="btn ghost sm" data-act="quitno">Ở lại</button></span></div>'},
+  quityes:()=>{if(S&&S.i>0||(Q&&Q.solved))endLesson();else leaveLesson()},
+  quitno:()=>{$('quitbar').innerHTML=''},
+  opt:el=>onOpt(+el.dataset.i),
+  hint:onHint,skip:onSkip,steps:startSteps,next:onNext,
+  stepgo:()=>{Q.stepIdx++;Q.stepTries=0;renderStep()},
+  daily:()=>{state.daily=today();state.diamonds+=3;save();toast('+3 kim cương');render()},
+  typed:el=>{state.typed=el.checked;save()},
+  avf:el=>{const v=+el.dataset.v;if(view==='onboard'){draft.av.f=v}else{state.av.f=v;save();publishProfile()}render()},
+  avc:el=>{const v=+el.dataset.v;if(view==='onboard'){draft.av.c=v}else{state.av.c=v;save();publishProfile()}render()},
+  lb:el=>{lbMode=el.dataset.v;render()},
+  copycode:()=>{const done=()=>toast('Đã sao chép mã');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(state.code).then(done,()=>toast('Em chọn mã rồi sao chép thủ công'));else toast('Em chọn mã rồi sao chép thủ công')},
+  gift:async el=>{
+    const fid=el.dataset.id;if(!db||state.giftsSent[fid]===today())return;
+    try{const ref=db.doc('gifts/'+today()+'_'+uid+'_'+fid),s=await ref.get();if(!s.exists)await ref.set({to:fid,from:uid,day:today(),amt:3,claimed:false});state.giftsSent[fid]=today();save();toast('Đã gửi quà');render()}
+    catch(e){toast('Chưa gửi được quà')}
+  },
+  claim:async el=>{
+    const g=giftData.find(x=>x.id===el.dataset.id);if(!db||!g||g.claimed)return;
+    try{await db.doc('gifts/'+g.id).update({claimed:true});state.diamonds+=Math.min(3,Number(g.amt)||0);save();toast('Đã nhận quà')}
+    catch(e){toast('Chưa nhận được quà')}
+  },
+  buy:el=>{
+    const it=SHOP.find(x=>x.id===el.dataset.id);if(!it||state.diamonds<it.cost)return;
+    if(it.id==='freeze'){if(state.freeze>=2)return;state.freeze++}
+    else{if(state.boostLeft>0)return;state.boostMult=it.id==='x3'?3:2;state.boostLeft=5}
+    state.diamonds-=it.cost;save();toast('Đã đổi: '+it.name);render();
+  },
+  reset:()=>{
+    if(!resetArm){resetArm=true;render();setTimeout(()=>{resetArm=false;if(view==='profile')render()},4000);return}
+    const keep={nick:state.nick,av:state.av,code:state.code,friends:state.friends};
+    state=Object.assign(defState(),keep);resetArm=false;save();publishProfile();toast('Đã xóa tiến độ');render();
+  }
+};
+app.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');if(go){location.hash=go.dataset.go;return}
+  const el=e.target.closest('[data-act]');if(!el||el.tagName==='INPUT')return;
+  const f=ACT[el.dataset.act];if(f)f(el);
+});
+app.addEventListener('change',e=>{const el=e.target.closest('[data-act]');if(el&&el.tagName==='INPUT'&&ACT[el.dataset.act])ACT[el.dataset.act](el)});
+app.addEventListener('input',e=>{if(e.target.matches('input[data-num]'))e.target.value=e.target.value.replace(/\D/g,'')});
+const cleanNick=s=>s.replace(/[<>&"']/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const form=e.target.dataset.form;
+  if(form==='answer')onTyped();
+  else if(form==='step')onStep();
+  else if(form==='onboard'){
+    const n=cleanNick($('nick-in').value);if(!n){toast('Em nhập một tên hiển thị nhé');return}
+    state.nick=n;state.av=draft.av;draft=null;save();publishProfile();location.hash='ban-do';route();
+  }else if(form==='nick'){
+    const n=cleanNick($('nick-in').value);if(!n){toast('Tên không được để trống');return}
+    state.nick=n;save();publishProfile();toast('Đã lưu tên');render();
+  }else if(form==='addfriend'){
+    const c=$('fcode').value.trim().toUpperCase();if(!c)return;
+    const f=lbData.find(x=>x.code===c);
+    if(c===state.code)toast('Đó là mã của em');
+    else if(!f)toast('Không tìm thấy mã này');
+    else if(state.friends.includes(f.id))toast('Hai em đã là bạn rồi');
+    else{state.friends.push(f.id);save();toast('Đã thêm bạn');render()}
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(view==='quiz'&&Q&&Q.mode!=='typed'&&!Q.solved&&!Q.steps&&/^[1-4]$/.test(e.key)&&!/INPUT/.test(document.activeElement.tagName)){const i=+e.key-1;if(Q.opts[i])onOpt(i)}
+});
+
+route();
+initSocial();
+})();
+
+</script>
